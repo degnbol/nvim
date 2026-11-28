@@ -165,8 +165,6 @@ vim.o.dictionary = config .. "/spell/en.dic"
 -- visual mode also works.
 -- It's possible to have multiple spellfiles and use a preceding count.
 vim.o.spellfile = config .. "/spell/custom.utf8.add"
--- set a default commentstring
-vim.o.commentstring = "#%s"
 
 o.foldlevel = 99 -- don't close folds from the start
 o.foldminlines = 10 -- don't close trivial folds (automatically)
