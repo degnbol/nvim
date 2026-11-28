@@ -170,6 +170,7 @@ abc("occurence", "occurrence")
 abc("occur{,r}ance", "occurrence")
 abc("hi{,e}ra{,r}ch{y,ical}", "hi{e}{r}arch{}")
 abc("noteabl{e,y}", "notabl{e,y}")
+abc("controled", "controlled")
 -- ;-for-' (adjacent keys on QWERTY). Generic suffix abbrevs: don;t → don't,
 -- it;s → it's, I;m → I'm, etc. `;X` is end-id (non-kwd then kwd), so it's a
 -- valid iabbrev lhs; `it;s` itself isn't. Limited to single-letter suffixes —
