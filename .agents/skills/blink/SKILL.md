@@ -1,6 +1,6 @@
 ---
 name: blink
-description: blink.cmp completion plugin internals and this config's custom completion providers (Miller DSL, PyMOL). Use when debugging completion behaviour, modifying keyword handling, trigger logic, or fuzzy matching in blink.cmp, editing lua/plugins/blink.lua or lua/completion/*, or working on blink.compat/nvim-cmp coexistence.
+description: blink.cmp completion plugin internals and this config's custom completion providers (Miller DSL, PyMOL, bigram ranking of buffer items). Use when debugging completion behaviour or item order, modifying keyword handling, trigger logic, or fuzzy matching in blink.cmp, editing lua/plugins/blink.lua or lua/completion/*, or working on blink.compat/nvim-cmp coexistence.
 ---
 
 # blink.cmp
@@ -44,8 +44,8 @@ when blink is active.
 
 ## Config completion providers
 
-Custom blink.cmp providers built for this config. Data files are generated, not
-hand-maintained — regenerate after the upstream tool upgrades.
+Custom blink.cmp providers and provider hooks built for this config. Data files
+are generated, not hand-maintained — regenerate after the upstream tool upgrades.
 
 ### Miller DSL (`blink_mlr`)
 
@@ -81,6 +81,17 @@ non-pymol strings.
 Loading is conditional: `ftplugin/python.lua` scans the first 10 lines for
 `import.*pymol` (or `<localleader>+` manually), setting `vim.g.loaded_pymol`
 which gates the blink providers.
+
+### Bigram ranking (`buffer` provider)
+
+`lua/completion/bigram.lua` raises the `score_offset` of a buffer item by how
+often it follows the word before the cursor in the buffers the buffer source
+reads (`bigram.get_bufnrs`). The docstrings of `boost` and `transform_items`
+give the reasons for the boost values.
+
+`transform_items` runs once per provider list. blink reuses the list while the
+user types keyword characters, so `transform_items` can compute the previous
+word once.
 
 ## References
 

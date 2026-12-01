@@ -1,4 +1,5 @@
 local map = require "utils/keymap"
+local bigram = require "completion.bigram"
 -- Using blink since it seems to be more responsive,
 -- and allows typo, frecency, etc.
 
@@ -323,8 +324,10 @@ return {
                         },
                         buffer = {
                             score_offset = -10,
-                            -- keep case of first char
+                            opts = { get_bufnrs = bigram.get_bufnrs },
+                            -- boost the words that follow the previous word, then keep case of first char
                             transform_items = function(a, items)
+                                items = bigram.transform_items(a, items)
                                 local keyword = a.get_keyword()
                                 local correct, case
                                 if keyword:match('^%l') then
