@@ -75,13 +75,6 @@ local keymap_cmdline = vim.tbl_extend('force', keymap, {
 
 return {
     {
-        'blink.compat',
-        lazy = true,
-        after = function()
-            require("blink.compat").setup {}
-        end,
-    },
-    {
         "lazydev.nvim",
         ft = "lua",
         after = function()
