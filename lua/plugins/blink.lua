@@ -78,7 +78,7 @@ return {
         'blink.compat',
         lazy = true,
         after = function()
-            require("blink.compat").setup { impersonate_nvim_cmp = true }
+            require("blink.compat").setup {}
         end,
     },
     {
@@ -148,7 +148,7 @@ return {
         after = function()
             -- Deps with lazy=true but no trigger: load inline
             vim.cmd.packadd("blink.compat")
-            require("blink.compat").setup { impersonate_nvim_cmp = true }
+            require("blink.compat").setup {}
             vim.cmd.packadd("blink-cmp-dictionary")
 
             -- cmp-zsh registers its nvim-cmp source in after/plugin, which
