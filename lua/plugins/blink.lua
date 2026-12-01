@@ -325,8 +325,10 @@ return {
                         buffer = {
                             score_offset = -10,
                             opts = { get_bufnrs = bigram.get_bufnrs },
-                            -- boost the words that follow the previous word, then keep case of first char
+                            -- remove 1-character words, boost the words that follow the context words,
+                            -- then keep the case of the first character of the keyword
                             transform_items = function(a, items)
+                                items = vim.tbl_filter(function(item) return vim.str_utfindex(item.label, "utf-32") >= 2 end, items)
                                 items = bigram.transform_items(a, items)
                                 local keyword = a.get_keyword()
                                 local correct, case
