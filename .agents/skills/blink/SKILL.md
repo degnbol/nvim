@@ -1,6 +1,6 @@
 ---
 name: blink
-description: blink.cmp completion plugin internals and this config's custom completion providers (Miller DSL, PyMOL, bigram ranking of buffer items). Use when debugging completion behaviour or item order, modifying keyword handling, trigger logic, or fuzzy matching in blink.cmp, editing lua/plugins/blink.lua or lua/completion/*, or working on blink.compat/nvim-cmp coexistence.
+description: blink.cmp completion plugin internals and this config's custom completion providers (Miller DSL, PyMOL, n-gram ranking of buffer items). Use when debugging completion behaviour or item order, modifying keyword handling, trigger logic, or fuzzy matching in blink.cmp, editing lua/plugins/blink.lua or lua/completion/*, or working on blink.compat/nvim-cmp coexistence.
 ---
 
 # blink.cmp
@@ -82,16 +82,17 @@ Loading is conditional: `ftplugin/python.lua` scans the first 10 lines for
 `import.*pymol` (or `<localleader>+` manually), setting `vim.g.loaded_pymol`
 which gates the blink providers.
 
-### Bigram ranking (`buffer` provider)
+### N-gram ranking (`buffer` provider)
 
-`lua/completion/bigram.lua` raises the `score_offset` of a buffer item by how
-often it follows the word before the cursor in the buffers the buffer source
-reads (`bigram.get_bufnrs`). The docstrings of `boost` and `transform_items`
-give the reasons for the boost values.
+`lua/completion/ngram.lua` raises the `score_offset` of a buffer item if it
+follows the one or two words before the keyword in the buffers the buffer
+source reads (`ngram.get_bufnrs`): trigram counts, with backoff to bigram
+counts. The docstring of `boost` gives the reasons for the boost values; the
+docstring of `transform_items` tells when `backoff_boost` applies.
 
 `transform_items` runs once per provider list. blink reuses the list while the
 user types keyword characters, so `transform_items` can compute the previous
-word once.
+words once.
 
 ## References
 
