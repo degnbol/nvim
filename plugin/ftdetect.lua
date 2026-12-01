@@ -21,6 +21,7 @@ vim.filetype.add {
         ipynb = "python",
         gitconfig = "gitconfig",
         ndjson = "jsonl", -- jsonl is native. ndjson is the same format.
+        cyjs = "json", -- cytoscape
         mrv = "xml", -- Marvin Document. ChemAxon Markup Language.
     },
     filename = {
