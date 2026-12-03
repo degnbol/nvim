@@ -1,5 +1,6 @@
 -- blink.cmp source: the words of spell files, with WordNet definitions on resolve.
 local Kind = vim.lsp.protocol.CompletionItemKind
+local wordnet = require "completion.wordnet"
 
 --- @class completion.Dictionary : blink.cmp.Source
 --- @field files string[] Word files in spellfile word-list format; earlier files come first.
@@ -47,21 +48,6 @@ function M:get_completions(_, callback)
     callback({ is_incomplete_forward = false, is_incomplete_backward = false, items = self.items })
 end
 
---- Calls back with a copy of `item` that has the WordNet overview
---- (`wn <word> -over`) as documentation; with `item` unchanged if `wn` is not
---- installed or has no entry.
---- @param item blink.cmp.CompletionItem
---- @param callback fun(item: blink.cmp.CompletionItem)
-function M:resolve(item, callback)
-    if vim.fn.executable("wn") == 0 then return callback(item) end
-    -- wn's exit code is the sense count, not success.
-    vim.system({ "wn", item.label, "-over" }, { text = true }, vim.schedule_wrap(function(result)
-        local overview = (result.stdout or ""):gsub("^%s*\n", "")
-        if overview ~= "" then
-            item = vim.tbl_extend("force", item, { documentation = { kind = "plaintext", value = overview } })
-        end
-        callback(item)
-    end))
-end
+M.resolve = wordnet.resolve
 
 return M

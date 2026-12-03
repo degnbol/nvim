@@ -49,7 +49,8 @@ synonyms. Typed text then filters the synonyms. `<C-c>`
 
 'thesaurus' is `thesaurus/english.ranked.txt`: per word, up to 30 synonyms,
 most similar first by GloVe word-vector cosine similarity, forms of the word
-removed. A word without a line is looked up as its base in `english.forms.txt`
+removed. A selected synonym shows its WordNet definitions, as dictionary words
+do (`completion/wordnet.lua`). A word without a line is looked up as its base in `english.forms.txt`
 (`dogs dog`, `ran run`). Both are byte-sorted and read by binary search
 (`thesaurus.lookup`). After `english.txt` changes, regenerate them with
 `install/thesaurus_rank.py`; install does not run it, as it downloads GloVe

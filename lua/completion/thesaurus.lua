@@ -3,8 +3,9 @@
 -- and sorted by byte order, unlike native 'thesaurus' files. A synonym replaces the word
 -- rather than finishing it, so M.request deletes the word and the menu lists
 -- its synonyms; typed text then filters the synonyms, and M.cancel gives the
--- word back.
+-- word back. A selected synonym shows its WordNet definitions.
 local Kind = vim.lsp.protocol.CompletionItemKind
+local wordnet = require "completion.wordnet"
 
 --- @class completion.Thesaurus : blink.cmp.Source
 local M = {}
@@ -132,5 +133,7 @@ function M:get_completions(_, callback)
     end
     callback({ is_incomplete_forward = false, is_incomplete_backward = false, items = items })
 end
+
+M.resolve = wordnet.resolve
 
 return M
