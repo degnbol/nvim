@@ -63,6 +63,12 @@ LuaSnip snippets come from the built-in `snippets` source with
 share the snippet jump keymaps `<C-.>` and `<C-,>`. Snippet authoring:
 [snippets skill](../snippets/SKILL.md).
 
+## Merged items
+
+Items of different sources that insert the same text show as one item
+(`lua/completion/merge.lua`), which wraps the blink internals `list.fuzzy` and
+`sources.resolve`.
+
 ## Config completion providers
 
 Custom blink.cmp providers and provider hooks built for this config. The data

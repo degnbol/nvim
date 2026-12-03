@@ -400,8 +400,14 @@ return {
                             components = {
                                 source_icon = {
                                     ellipsis = false,
+                                    -- icons of all sources of a merged row (completion.merge)
                                     text = function(ctx)
-                                        return source_icon[ctx.source_id] or " "
+                                        local icons = {}
+                                        for _, member in ipairs(ctx.item.merged or { ctx.item }) do
+                                            local icon = source_icon[member.source_id] or " "
+                                            if not vim.list_contains(icons, icon) then icons[#icons + 1] = icon end
+                                        end
+                                        return table.concat(icons)
                                     end,
                                     highlight = 'BlinkCmpSource',
                                 },
@@ -502,6 +508,7 @@ return {
             }
 
             require('blink.cmp').setup(opts)
+            require('completion.merge').setup()
 
             -- Override two hardcoded defaults blink doesn't expose as config:
             -- 1. zindex: docs and menu both default to 1001 (blink.cmp.lib.window),
