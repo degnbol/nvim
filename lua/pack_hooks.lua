@@ -26,13 +26,6 @@ local hooks = {
         if not ev.data.active then vim.cmd.packadd("markdown-preview.nvim") end
         vim.fn["mkdp#util#install"]()
     end,
-    ["blink-cmp-dictionary"] = function()
-        if vim.fn.executable("brew") == 1 then
-            run({ "brew", "install", "wordnet" })
-        else
-            vim.notify("brew not found, skipping wordnet install for blink-cmp-dictionary", vim.log.levels.WARN)
-        end
-    end,
     ["vimtex"] = function()
         if vim.fn.executable("brew") == 1 then
             local cmd = { "brew", "install", "pstree" }

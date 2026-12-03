@@ -168,7 +168,7 @@ local function spell_correct_closest()
     end
     return [[<c-g>u<Esc>[s1z=ea<c-g>u]]
 end
--- using <C-s> for spell suggestion completion, see blink.cmp config
+-- Spelling suggestions in the completion menu: <C-x><C-s> (blink.cmp config).
 map.i('<C-S-s>', spell_correct_closest, "Spell correct closest", { expr = true })
 map.n('<C-S-s>', [=[:set spell<CR>[s1z=e]=], "Spell correct closest")
 

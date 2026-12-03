@@ -155,7 +155,6 @@ vim.pack.add({
     -- Completion (blink.cmp + sources)
     { src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
     gh("folke/lazydev.nvim"),
-    gh("Kaiser-Yang/blink-cmp-dictionary"),
     gh("MahanRahmati/blink-nerdfont.nvim"),
     gh("honza/vim-snippets"),
     gh("rafamadriz/friendly-snippets"),

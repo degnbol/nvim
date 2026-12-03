@@ -14,6 +14,39 @@ Tinymist declares the trigger characters `#`, `(`, `<`, `,`, `.`, `:`, `/`,
 trigger character and wrapped `fuzzy.is_keyword_character` and
 `fuzzy.get_keyword_range`), so the keyword of `@fig:my` is `fig:my`.
 
+## Prose words in the default sources
+
+`sources.default` and every `sources.per_filetype` list are functions
+(`with_prose` in `blink.lua`). They add the `dictionary` provider when the
+character before the cursor is prose (`lua/completion/prose.lua`): a
+tree-sitter `spell` capture without `nospell`, or, without a tree-sitter
+highlighter, a filetype in `prose.filetypes`.
+
+## CTRL-X chords
+
+Insert-mode CTRL-X chords call `cmp.show({ providers })`, in place of native
+ins-completion, plus `<C-x><C-/>` for snippets (`request_modes` in
+`blink.lua`):
+
+| Chord | Providers |
+|---|---|
+| `<C-x><C-k>` | `dictionary_full` (the `dictionary` files plus WordNet lemmas, `spell/wordnet.txt`) |
+| `<C-x><C-t>` | `thesaurus` ('thesaurus' files); see below |
+| `<C-x><C-s>`, `<C-x>s` | `spell` (`spellsuggest()`) |
+| `<C-x><C-f>` | `path` |
+| `<C-x><C-o>` | `lsp` where 'omnifunc' is `vim.lsp.omnifunc`, else `omni` |
+| `<C-x><C-n>`, `<C-x><C-p>` | `buffer` |
+| `<C-x><C-/>` | `snippets`, `lsp_snippets` |
+
+Other chords stay native. `min_keyword_length` of `spell`, `dictionary` and
+`dictionary_full` is 0 for an explicit request: a chord, `<C-space>` or
+`<C-n>` (`ctx.trigger.initial_kind == 'manual'`).
+
+A synonym replaces the word instead of finishing it, so `<C-x><C-t>`
+(`thesaurus.request`) deletes the keyword before the cursor and lists its
+synonyms. Typed text then filters the synonyms. `<C-c>`
+(`thesaurus.cancel`) puts the word back.
+
 ## Snippets
 
 LuaSnip snippets come from the built-in `snippets` source with

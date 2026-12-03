@@ -11,6 +11,7 @@ cd install/
 
 # We are tracking the dic files in git so no need to build them.
 # ./spell.sh
+# ./wordnet.sh
 
 command -v npm > /dev/null || echo "Install npm to get LSP installs"
 
