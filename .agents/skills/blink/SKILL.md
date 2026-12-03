@@ -48,13 +48,15 @@ synonyms. Typed text then filters the synonyms. `<C-c>`
 (`thesaurus.cancel`) puts the word back.
 
 'thesaurus' is `thesaurus/english.ranked.txt`: per word, up to 30 synonyms,
-most similar first by GloVe word-vector cosine similarity, forms of the word
-removed. A selected synonym shows its WordNet definitions, as dictionary words
+forms of the word removed, most similar first by cosine similarity of
+counter-fitted word vectors (fitted to synonymy and antonymy, so antonyms
+rank low), then of GloVe vectors for synonyms without one. A selected synonym shows its WordNet definitions, as dictionary words
 do (`completion/wordnet.lua`). A word without a line is looked up as its base in `english.forms.txt`
 (`dogs dog`, `ran run`). Both are byte-sorted and read by binary search
 (`thesaurus.lookup`). After `english.txt` changes, regenerate them with
-`install/thesaurus_rank.py`; install does not run it, as it downloads GloVe
-(~800 MB) and needs WordNet (`install/wordnet.sh`).
+`install/thesaurus_rank.py`; install does not run it, as it downloads the
+counter-fitted vectors (~65 MB) and GloVe (~800 MB) and needs WordNet
+(`install/wordnet.sh`).
 
 ## Snippets
 

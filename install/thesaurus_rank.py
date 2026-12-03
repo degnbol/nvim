@@ -3,22 +3,25 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy"]
 # ///
-"""Ranks the synonyms of thesaurus/english.txt by GloVe similarity.
+"""Ranks the synonyms of thesaurus/english.txt by counter-fitted and GloVe vectors.
 
 Writes thesaurus/english.ranked.txt, `word syn1 syn2 ...` per line: the
-synonyms of each word, most similar first, without forms of the word, at most
-`N_SYNONYMS`. Writes
+synonyms of each word, most similar first (`rank` over counter-fitted vectors,
+then GloVe), without forms of the word, at most `N_SYNONYMS`. Writes
 thesaurus/english.forms.txt, `form base` per line: words of spell/en.dic and
 the WordNet exception lists whose base has a line in english.ranked.txt. Both
 files are sorted by byte order.
 
-GloVe 6B (https://nlp.stanford.edu/projects/glove/, PDDL) is downloaded to
-$XDG_CACHE_HOME/glove on first run.
+Downloaded to $XDG_CACHE_HOME on first run:
+- counter-fitted vectors (Mrkšić et al. 2016, https://arxiv.org/abs/1603.00892;
+  https://github.com/nmrksic/counter-fitting, Apache-2.0) to counter-fitting/.
+- GloVe 6B (https://nlp.stanford.edu/projects/glove/, PDDL) to glove/.
 """
 
 import os
 import shutil
 import subprocess
+import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Iterable
@@ -26,6 +29,11 @@ from pathlib import Path
 
 import numpy as np
 
+COUNTER_FITTED_URL = (
+    "https://raw.githubusercontent.com/nmrksic/counter-fitting/master/"
+    "word_vectors/counter-fitted-vectors.txt.zip"
+)
+COUNTER_FITTED_MEMBER = "counter-fitted-vectors.txt"
 GLOVE_URL = "https://downloads.cs.stanford.edu/nlp/data/glove.6B.zip"
 GLOVE_MEMBER = "glove.6B.300d.txt"
 N_SYNONYMS = 30
@@ -115,50 +123,65 @@ def is_form(a: str, b: str) -> bool:
     return any(b == stem + suffix for stem in stems for suffix in SUFFIXES)
 
 
-def rank(word: str, words: list[str], vectors: dict[str, np.ndarray]) -> list[str]:
-    """Words sorted by descending cosine similarity to a word.
+def rank(word: str, words: list[str], spaces: list[dict[str, np.ndarray]]) -> list[str]:
+    """Words sorted by cosine similarity to a word, one vector space after another.
+
+    Cosines of two spaces are not comparable, so each space ranks only the
+    words that the spaces before it did not.
 
     Args:
         word: The word to compare with.
         words: Words to sort.
-        vectors: Unit word vectors.
+        spaces: Unit word vectors per vector space, in order of precedence.
 
     Returns:
-        `words` with a vector, most similar first, then the words without a
-        vector in input order. Input order if `word` has no vector.
+        For each space in which `word` has a vector, the not-yet-placed `words`
+        with a vector there, most similar first. Then the rest in input order.
 
-    >>> vectors = {"a": np.array([1.0, 0.0]), "b": np.array([0.0, 1.0]),
-    ...            "c": np.array([0.6, 0.8])}
-    >>> rank("a", ["b", "x", "c"], vectors)
-    ['c', 'b', 'x']
-    >>> rank("x", ["b", "c"], vectors)
+    >>> first = {"a": np.array([1.0, 0.0]), "b": np.array([0.0, 1.0]),
+    ...          "c": np.array([0.6, 0.8])}
+    >>> second = {"a": np.array([1.0, 0.0]), "b": np.array([1.0, 0.0]),
+    ...           "d": np.array([0.0, 1.0]), "e": np.array([0.8, 0.6]),
+    ...           "y": np.array([1.0, 0.0])}
+    >>> rank("a", ["b", "x", "d", "e", "c"], [first, second])
+    ['c', 'b', 'e', 'd', 'x']
+    >>> rank("y", ["d", "x", "e"], [first, second])
+    ['e', 'd', 'x']
+    >>> rank("x", ["b", "c"], [first, second])
     ['b', 'c']
-    >>> rank("a", ["x", "y"], vectors)
-    ['x', 'y']
     """
-    target = vectors.get(word)
-    if target is None:
-        return words
-    known = [w for w in words if w in vectors]
-    similarities = (
-        np.array([vectors[w] for w in known]).reshape(-1, target.size) @ target
-    )
-    order = np.argsort(-similarities, kind="stable")
-    return [known[i] for i in order] + [w for w in words if w not in vectors]
+    ranked: list[str] = []
+    rest = words
+    for vectors in spaces:
+        target = vectors.get(word)
+        if target is None:
+            continue
+        known = [w for w in rest if w in vectors]
+        similarities = (
+            np.array([vectors[w] for w in known]).reshape(-1, target.size) @ target
+        )
+        order = np.argsort(-similarities, kind="stable")
+        ranked += [known[i] for i in order]
+        rest = [w for w in rest if w not in vectors]
+    return ranked + rest
 
 
-def load_vectors(path: Path, vocabulary: set[str]) -> dict[str, np.ndarray]:
-    """Unit GloVe 300d vectors of the words in a vocabulary.
+def load_vectors(
+    path: Path, member: str, vocabulary: set[str]
+) -> dict[str, np.ndarray]:
+    """Unit word vectors of the words in a vocabulary, from a zip archive.
 
     Args:
-        path: glove.6B.zip.
+        path: Zip archive.
+        member: Text file in the archive, lines `word v1 v2 ...`.
         vocabulary: Words to keep.
 
     Returns:
-        Vector of each word of `vocabulary` that GloVe has, scaled to length 1.
+        Vector of each word of `vocabulary` that has a line in `member`,
+        scaled to length 1.
     """
     vectors = {}
-    with zipfile.ZipFile(path) as archive, archive.open(GLOVE_MEMBER) as file:
+    with zipfile.ZipFile(path) as archive, archive.open(member) as file:
         for line in file:
             word, _, values = line.decode().partition(" ")
             if word in vocabulary:
@@ -240,14 +263,22 @@ def wordnet_dict() -> Path:
     return Path("/usr/share/wordnet/dict")
 
 
-def glove_zip() -> Path:
-    """glove.6B.zip in the cache, downloaded if missing."""
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"), "glove")
-    path = cache / "glove.6B.zip"
+def cached_download(url: str, directory: str) -> Path:
+    """A file in the cache, downloaded if missing.
+
+    Args:
+        url: URL of the file.
+        directory: Subdirectory of $XDG_CACHE_HOME (default ~/.cache).
+
+    Returns:
+        $XDG_CACHE_HOME/`directory`/<last path part of `url`>.
+    """
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"), directory)
+    path = cache / urllib.parse.urlparse(url).path.rpartition("/")[2]
     if not path.exists():
         cache.mkdir(parents=True, exist_ok=True)
-        partial = path.with_suffix(".zip.part")
-        urllib.request.urlretrieve(GLOVE_URL, partial)
+        partial = path.with_name(path.name + ".part")
+        urllib.request.urlretrieve(url, partial)
         partial.rename(path)
     return path
 
@@ -272,13 +303,19 @@ def main() -> None:
         (root / "thesaurus/english.txt").read_text(encoding="latin-1").splitlines()
     )
     synonyms = candidates(entries)
-    vectors = load_vectors(glove_zip(), set(synonyms))
+    spaces = [
+        load_vectors(cached_download(url, directory), member, set(synonyms))
+        for url, directory, member in (
+            (COUNTER_FITTED_URL, "counter-fitting", COUNTER_FITTED_MEMBER),
+            (GLOVE_URL, "glove", GLOVE_MEMBER),
+        )
+    ]
 
     ranked = {}
     for word, words in synonyms.items():
         non_forms = [w for w in words if not is_form(word, w)]
         if non_forms:
-            ranked[word] = rank(word, non_forms, vectors)[:N_SYNONYMS]
+            ranked[word] = rank(word, non_forms, spaces)[:N_SYNONYMS]
     write_lines(
         root / "thesaurus/english.ranked.txt", ([w, *s] for w, s in ranked.items())
     )
