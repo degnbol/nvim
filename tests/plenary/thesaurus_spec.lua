@@ -1,36 +1,55 @@
 ---@diagnostic disable: undefined-global
--- Tests for lua/completion/thesaurus.lua: thesaurus lines and the synonyms of a keyword.
+-- Tests for lua/completion/thesaurus.lua: lookups in sorted thesaurus files.
 
 local thesaurus = require("completion.thesaurus")
 
 describe("completion.thesaurus", function()
-    local entries = thesaurus.parse({
-        "Thesaurus uses encoding ISO8859-1",
-        "",
-        "big large Huge",
-        "small little tiny",
-        "great big grand",
-    })
+    local ranked = vim.fn.tempname()
+    vim.fn.writefile({
+        "big large huge",
+        "bigger larger",
+        "dog hound",
+        "run sprint dash",
+        "zebra equine",
+    }, ranked)
+    local forms = vim.fn.tempname()
+    vim.fn.writefile({ "dogs dog", "ran run" }, forms)
 
-    it("parses one lowercased word list per line, without the header and empty lines", function()
-        assert.are.same({
-            { "big", "large", "huge" },
-            { "small", "little", "tiny" },
-            { "great", "big", "grand" },
-        }, entries)
+    describe("lookup", function()
+        it("gives the other words of the line whose first word is the word", function()
+            assert.are.same({ "large", "huge" }, thesaurus.lookup(ranked, "big"))
+            assert.are.same({ "hound" }, thesaurus.lookup(ranked, "dog"))
+            assert.are.same({ "equine" }, thesaurus.lookup(ranked, "zebra"))
+        end)
+
+        it("gives nil for a missing word before, between and after all lines", function()
+            assert.is_nil(thesaurus.lookup(ranked, "aardvark"))
+            assert.is_nil(thesaurus.lookup(ranked, "cat"))
+            assert.is_nil(thesaurus.lookup(ranked, "zzz"))
+        end)
+
+        it("gives nil for a prefix of a first word, and for a non-first word", function()
+            assert.is_nil(thesaurus.lookup(ranked, "bi"))
+            assert.is_nil(thesaurus.lookup(ranked, "large"))
+        end)
+
+        it("gives nil for a missing file", function()
+            assert.is_nil(thesaurus.lookup(vim.fn.tempname(), "big"))
+        end)
     end)
 
-    local index = thesaurus.index(entries)
+    describe("synonyms", function()
+        it("gives the synonyms of the base of a form", function()
+            assert.are.same({ "hound" }, thesaurus.synonyms(ranked, forms, "dogs"))
+            assert.are.same({ "sprint", "dash" }, thesaurus.synonyms(ranked, forms, "ran"))
+        end)
 
-    it("gives all words of a line where a non-first word starts with the keyword", function()
-        assert.are.same({ "small", "little", "tiny" }, thesaurus.synonyms(index, "lit"))
-    end)
+        it("folds the case of the word", function()
+            assert.are.same({ "large", "huge" }, thesaurus.synonyms(ranked, forms, "Big"))
+        end)
 
-    it("merges the lines that match, in file order, without duplicates", function()
-        assert.are.same({ "big", "large", "huge", "great", "grand" }, thesaurus.synonyms(index, "big"))
-    end)
-
-    it("folds the case of the keyword", function()
-        assert.are.same({ "big", "large", "huge" }, thesaurus.synonyms(index, "HU"))
+        it("gives nil for a word without a line or a base", function()
+            assert.is_nil(thesaurus.synonyms(ranked, forms, "cats"))
+        end)
     end)
 end)

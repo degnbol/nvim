@@ -158,7 +158,7 @@ vim.o.spellcapcheck = ""
 -- look for spelling in a camelCase word as multiple distinct words
 vim.o.spelloptions = "camel"
 -- synonyms <C-xt>
-vim.o.thesaurus = config .. "/thesaurus/english.txt"
+vim.o.thesaurus = config .. "/thesaurus/english.ranked.txt"
 -- complete word spelling <C-xk>
 vim.o.dictionary = config .. "/spell/en.dic"
 -- custom words. add under cursor: zg, remove: zw. temp: z{G,W}. undo: zu{g,w,G,W}
