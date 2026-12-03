@@ -23,8 +23,14 @@ share the snippet jump keymaps `<C-.>` and `<C-,>`. Snippet authoring:
 
 ## Config completion providers
 
-Custom blink.cmp providers and provider hooks built for this config. Data files
-are generated, not hand-maintained — regenerate after the upstream tool upgrades.
+Custom blink.cmp providers and provider hooks built for this config. The data
+files (Miller, PyMOL) are generated, not hand-maintained — regenerate after the
+upstream tool upgrades.
+
+- `nvim_lua` (`lua/completion/nvim_lua.lua`): keys of the live table in `_G`
+  at the dotted path before the cursor.
+- `zsh` (`lua/completion/zsh/blink_zsh.lua`): zsh compsys completions of the
+  text before the cursor, from `lua/completion/zsh/capture.zsh`.
 
 ### Miller DSL (`blink_mlr`)
 

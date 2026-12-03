@@ -1,16 +1,11 @@
 ---@diagnostic disable: undefined-global
--- Tests for lua/completion/cmp_zsh_capture.zsh: the words it lists for a line.
+-- Tests for lua/completion/zsh/capture.zsh: the words it lists for a line.
 
-local shared = vim.fn.stdpath("data") .. "/site/pack/core/opt/cmp-zsh/bin/cmp_capture_shared.zsh"
-if vim.fn.filereadable(shared) == 0 then
-    pending("cmp-zsh is not installed at " .. shared)
-    return
-end
-local script = vim.fn.getcwd() .. "/lua/completion/cmp_zsh_capture.zsh"
+local script = vim.fn.getcwd() .. "/lua/completion/zsh/capture.zsh"
 
 --- The distinct words the capture lists for `line`, run in `dir`, sorted.
 local function capture(line, dir)
-    local result = vim.system({ "zsh", script, line }, { cwd = dir, env = { CMP_ZSH_SHARED = shared } }):wait()
+    local result = vim.system({ "zsh", script, line }, { cwd = dir }):wait()
     assert.are.equal(0, result.code, result.stderr)
     local words = vim.tbl_map(function(l) return (l:gsub("\r$", ""):gsub(" %-%- .*", "")) end,
         vim.split(vim.trim(result.stdout), "\n"))
@@ -18,7 +13,7 @@ local function capture(line, dir)
     return words
 end
 
-describe("cmp_zsh_capture.zsh", function()
+describe("zsh/capture.zsh", function()
     local dir
 
     before_each(function()

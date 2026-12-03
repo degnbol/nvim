@@ -21,14 +21,11 @@ local source_icon = {
     nvim_lua       = " ",
     nerdfonts      = "󰊪 ",
     latex_symbols  = " ",
-    vimtex         = " ",
     calc           = " ",
     path           = "/ ",
     dictionary     = " ",
     spell          = " ",
-    treesitter     = " ",
     zsh            = "󰞷 ",
-    plugins        = " ",
     pymol_settings = " ",
     mlr            = "󰓫 ",
     pymol_select   = " ",
@@ -39,9 +36,9 @@ local source_icon = {
 }
 
 -- No "lsp": bashls (a bash server) completes generic PATH executables, fully
--- duplicating cmp-zsh's context-aware command/flag completion -- but with no
+-- duplicating the zsh source's context-aware command/flag completion -- but with no
 -- sortText, so its items tie on score and win the unstable sort, burying the
--- obvious short command (`run` behind `run-clang-tidy`). cmp-zsh owns command
+-- obvious short command (`run` behind `run-clang-tidy`). The zsh source owns command
 -- completion; bashls stays attached for hover/diagnostics/symbols, and the
 -- buffer source still covers in-file identifiers.
 local zsh_sources = { "mlr_columns", "zsh", "path", "snippets", "buffer" }
@@ -140,32 +137,8 @@ return {
 
         after = function()
             -- Deps with lazy=true but no trigger: load inline
-            vim.cmd.packadd("blink.compat")
-            require("blink.compat").setup {}
             vim.cmd.packadd("blink-cmp-dictionary")
-
-            -- cmp-zsh registers its nvim-cmp source in after/plugin, which
-            -- :packadd never sources (:h packadd — only plugin/, not
-            -- after/plugin/). Load it and register explicitly so blink.compat's
-            -- "zsh" provider resolves. zshrc=true sources the real rc (zsh -i)
-            -- so custom fpath completions are live, matching the shell.
-            vim.cmd.packadd("cmp-zsh")
-            -- cmp-zsh's built-in captures are either too bare (zsh -f, no custom
-            -- fpath completions) or too rich (full interactive zshrc, whose
-            -- antidote zle plugins + prompt leak escape sequences as bogus
-            -- items). Use a minimal env that has just our completion config.
-            vim.env.CMP_ZSH_SHARED =
-                vim.api.nvim_get_runtime_file("bin/cmp_capture_shared.zsh", false)[1]
-            require("cmp_zsh").capture_script_path =
-                vim.fn.stdpath("config") .. "/lua/completion/cmp_zsh_capture.zsh"
-            require("cmp").register_source("zsh", require("cmp_zsh").new())
-
-            -- Same story as cmp-zsh: registration lives in each plugin's
-            -- after/plugin, which :packadd never sources — do it explicitly.
-            vim.cmd.packadd("cmp-nerdfonts")
-            require("cmp").register_source("nerdfonts", require("cmp_nerdfonts"))
-            vim.cmd.packadd("cmp-nvim-lua")
-            require("cmp").register_source("nvim_lua", require("cmp_nvim_lua").new())
+            vim.cmd.packadd("blink-nerdfont.nvim")
 
             ---@module 'blink.cmp'
             ---@type blink.cmp.Config
@@ -234,26 +207,11 @@ return {
                         },
                         nvim_lua = {
                             name = "nvim_lua",
-                            module = 'blink.compat.source',
+                            module = "completion.nvim_lua",
                         },
                         zsh = {
                             name = "zsh",
-                            module = 'blink.compat.source',
-                            -- compsys emits items in an arbitrary order and sets
-                            -- no sortText, and blink scores every prefix match
-                            -- equally -- so the base command (`cargo`, `run`)
-                            -- gets buried behind longer siblings
-                            -- (`cargo-install-update`, `run-clang-tidy`). Rank
-                            -- shortest-first, then alphabetically, so the obvious
-                            -- completion leads.
-                            -- Unique labels: _match lists a $ word a second time.
-                            transform_items = function(_, items)
-                                items = vim.list.unique(items, function(item) return item.label end)
-                                for _, item in ipairs(items) do
-                                    item.sortText = ("%03d%s"):format(#item.label, item.label)
-                                end
-                                return items
-                            end,
+                            module = "completion.zsh.blink_zsh",
                             -- path owns every word it can list.
                             should_show_items = function(ctx)
                                 local cp = require "completion.path"
@@ -262,7 +220,7 @@ return {
                         },
                         nerdfonts = {
                             name = "nerdfonts",
-                            module = 'blink.compat.source',
+                            module = "blink-nerdfont",
                         },
                         pymol_settings = {
                             name = "pymol_settings",
@@ -344,22 +302,6 @@ return {
                                 -- avoid duplicates from the corrections
                                 return vim.list.unique(items, function(item) return item.insertText end)
                             end
-                        },
-                        -- not currently working
-                        plugins = {
-                            name = "plugins",
-                            module = 'blink.compat.source',
-                            opts = { files = { "nvim/lua/plugins/" } },
-                        },
-                        -- not currently working
-                        treesitter = {
-                            name = "treesitter",
-                            module = 'blink.compat.source',
-                        },
-                        -- not currently working
-                        vimtex = {
-                            name = "vimtex",
-                            module = 'blink.compat.source',
                         },
                         -- emoji = {
                         --     module = "blink-emoji",

@@ -152,14 +152,11 @@ vim.pack.add({
     gh("jake-stewart/auto-cmdheight.nvim"),
     gh("b0o/incline.nvim"),
 
-    -- Completion (blink.cmp + compat sources)
+    -- Completion (blink.cmp + sources)
     { src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
-    gh("saghen/blink.compat"),
     gh("folke/lazydev.nvim"),
     gh("Kaiser-Yang/blink-cmp-dictionary"),
-    gh("hrsh7th/cmp-nvim-lua"),       -- blink.compat source
-    gh("tamago324/cmp-zsh"),           -- blink.compat source
-    gh("davidmh/cmp-nerdfonts"),       -- blink.compat source
+    gh("MahanRahmati/blink-nerdfont.nvim"),
     gh("honza/vim-snippets"),
     gh("rafamadriz/friendly-snippets"),
 

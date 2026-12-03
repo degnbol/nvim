@@ -51,6 +51,3 @@ for _, line in ipairs(lines) do
         break
     end
 end
-
--- Using blink.cmp instead.
--- require"completion.asciidoc.cmp_asciidoc".setup()
