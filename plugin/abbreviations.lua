@@ -137,6 +137,8 @@ ab("youll", "you'll")
 -- extra capitalization (Shift held too long)
 abc("TH{ere,en,e,is}", "Th{}")
 -- flipped letters
+abc("teh", "the")
+abc("waht", "what")
 ab("fucntion", "function")
 abc("liek", "like")
 abc("ahve", "have")
