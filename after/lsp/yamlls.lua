@@ -1,5 +1,5 @@
--- Plan files of the pi `plans` extension, in repo stores and the global store.
-local plan_schema = vim.fs.dirname(vim.fn.stdpath("config")) .. "/pi/extensions/plans/schema.json"
+-- Plan files of agentic.nvim's pi `plans` extension, in repo stores and the global store.
+local plan_schema = vim.api.nvim_get_runtime_file("pi/plans/schema.json", false)[1]
 local data_home = vim.env.XDG_DATA_HOME or (vim.env.HOME .. "/.local/share")
 
 return {
