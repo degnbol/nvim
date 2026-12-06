@@ -134,15 +134,41 @@ function M.is_dir(path)
     return stat ~= nil and stat.type == "directory"
 end
 
--- The directory a buffer's relative paths resolve from: its file's directory,
--- or the cwd for a buffer with no file — nameless, or named by a URL
--- (`scheme://…`), whose dirname is no directory.
+-- The first entry of a 'path' value, unescaped: entries end at an unescaped
+-- `,` or space, and a backslash before either makes it part of the entry
+-- (:h 'path').
+---@param value string
+---@return string
+local function first_path_entry(value)
+    local chars = {}
+    local i = 1
+    while i <= #value do
+        local char = value:sub(i, i)
+        local next_char = value:sub(i + 1, i + 1)
+        if char == "\\" and (next_char == "," or next_char == " ") then
+            i = i + 1
+            char = next_char
+        elseif char == "," or char == " " then
+            break
+        end
+        table.insert(chars, char)
+        i = i + 1
+    end
+    return table.concat(chars)
+end
+
+-- The directory that relative paths in a buffer resolve from: the directory
+-- of its file. For a buffer without a file (no name, or a URL name
+-- `scheme://…`), the first entry of its buffer-local 'path' when that is
+-- absolute, else the cwd.
 ---@param bufnr integer 0 = current buffer
 ---@return string
 function M.buf_dir(bufnr)
     local name = vim.api.nvim_buf_get_name(bufnr)
-    if name == "" or name:match("^%a[%w+.-]*://") then return vim.uv.cwd() end
-    return vim.fs.dirname(name)
+    if name ~= "" and not name:match("^%a[%w+.-]*://") then return vim.fs.dirname(name) end
+    local first = first_path_entry(vim.bo[bufnr].path)
+    if vim.startswith(first, "/") then return first end
+    return vim.uv.cwd()
 end
 
 -- `path` with a leading `~` expanded to $HOME. Unlike expand(), it never runs a

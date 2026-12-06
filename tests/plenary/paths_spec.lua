@@ -319,6 +319,40 @@ describe("gf family mappings", function()
     end)
 end)
 
+describe("utils.paths.buf_dir", function()
+    it("gives a file buffer's directory", function()
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, "/tmp/bufdir/note.md")
+        vim.bo[buf].path = "/elsewhere"
+        assert.are.equal("/tmp/bufdir", paths.buf_dir(buf))
+    end)
+
+    it("gives the cwd for a term:// buffer", function()
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, "term://~//123:zsh")
+        assert.are.equal(vim.uv.cwd(), paths.buf_dir(buf))
+    end)
+
+    it("gives the cwd for a nameless buffer", function()
+        local buf = vim.api.nvim_create_buf(false, true)
+        assert.are.equal(vim.uv.cwd(), paths.buf_dir(buf))
+    end)
+
+    it("gives the first 'path' entry of a URL-named buffer", function()
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, "agentic://2/chat")
+        vim.bo[buf].path = "/a\\ dir\\,x,.,,"
+        assert.are.equal("/a dir,x", paths.buf_dir(buf))
+    end)
+
+    it("gives the cwd when that first entry is relative", function()
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, "agentic://3/chat")
+        vim.bo[buf].path = ".,/abs"
+        assert.are.equal(vim.uv.cwd(), paths.buf_dir(buf))
+    end)
+end)
+
 describe("utils.paths.resolve_path", function()
     it("returns an absolute token normalized", function()
         assert.are.equal("/etc/hosts", paths.resolve_path("/etc/hosts", 0))
