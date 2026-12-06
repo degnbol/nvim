@@ -167,6 +167,8 @@ return {
         after = function()
             -- Deps with lazy=true but no trigger: load inline
             vim.cmd.packadd("blink-nerdfont.nvim")
+            -- blink requires every provider module, e.g. in :checkhealth, while setup() stays on ft=lua.
+            vim.cmd.packadd("lazydev.nvim")
 
             ---@module 'blink.cmp'
             ---@type blink.cmp.Config
