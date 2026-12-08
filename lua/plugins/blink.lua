@@ -512,6 +512,28 @@ return {
             require('blink.cmp').setup(opts)
             require('completion.merge').setup()
 
+            -- agentic.nvim sends its slash commands some time after the input
+            -- buffer opens. Query the sources again so the open menu (or the
+            -- empty list of e.g. `/sk`) gets them, unless an item is selected.
+            -- `providers` makes a new context id, which the LSP cache keys on.
+            vim.api.nvim_create_autocmd("User", {
+                pattern = "AgenticSlashCommandsChanged",
+                callback = function(ev)
+                    local trigger = require('blink.cmp.completion.trigger')
+                    if ev.data.buf ~= vim.api.nvim_get_current_buf()
+                        or trigger.context == nil
+                        or require('blink.cmp.completion.list').is_explicitly_selected
+                    then
+                        return
+                    end
+                    trigger.show({
+                        force = true,
+                        providers = trigger.context.providers,
+                        trigger_kind = 'keyword',
+                    })
+                end,
+            })
+
             -- Override two hardcoded defaults blink doesn't expose as config:
             -- 1. zindex: docs and menu both default to 1001 (blink.cmp.lib.window),
             --    and ties resolve to draw order — docs open after the menu so they

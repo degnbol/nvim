@@ -67,6 +67,19 @@ LuaSnip snippets come from the built-in `snippets` source with
 share the snippet jump keymaps `<C-.>` and `<C-,>`. Snippet authoring:
 [snippets skill](../snippets/SKILL.md).
 
+## Late agentic.nvim slash commands
+
+On `User AgenticSlashCommandsChanged`, `blink.lua` queries the sources again
+(blink.md § `isIncomplete` and response caching), unless an item is
+explicitly selected.
+
+## Testing the menu
+
+Keys from `nvim_input` in `--headless` do not trigger blink. Run nvim in tmux
+(probe skill) and send keys one per `send-keys` call: blink loads on the
+first `InsertEnter` and misses keys that arrive in the same batch. Log
+`require('blink.cmp.completion.list').items` from a timer to read the list.
+
 ## Merged items
 
 Items of different sources that insert the same text show as one item
