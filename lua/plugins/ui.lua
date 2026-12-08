@@ -36,6 +36,15 @@ return {
                 progress = true,
                 editpaste = true,
                 closepager = true,
+                history = {
+                    -- HISTFILE set in config/zsh/zshrc.zsh, not exported
+                    zsh = {
+                        path = function()
+                            local state = os.getenv("XDG_STATE_HOME") or vim.fn.expand("~/.local/state")
+                            return vim.fs.joinpath(state, "zsh", "history")
+                        end,
+                    },
+                },
             }
         end,
     },

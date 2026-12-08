@@ -14,7 +14,7 @@
 zmodload zsh/zpty || { echo 'error: missing module zsh/zpty' >&2; exit 1 }
 
 zpty z zsh -f -i
-zpty -w z " source ~/dotfiles/zsh/completion.zsh"
+zpty -w z " source ~/dotfiles/config/zsh/completion.zsh"
 # Drop completion.zsh's matcher-list: each of its match specs is a separate
 # completion pass, and the compadd hook captures every pass, so each
 # candidate surfaces once per spec. blink does its own fuzzy matching, so
