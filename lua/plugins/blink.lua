@@ -217,7 +217,7 @@ return {
                         },
                         path = {
                             -- When a path is relevant to complete, it usually should.
-                            score_offset = 4,
+                            score_offset = 10,
                             opts = require("completion.path").opts,
                         },
                         snippets = {
