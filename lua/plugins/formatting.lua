@@ -24,7 +24,7 @@ return {
                 typst = { "typstyle" },
             },
             formatters = {
-                -- Cosmetic mlr-invocation formatter (config/fmt-zsh-mlr). Runs
+                -- Cosmetic mlr-invocation formatter (dotfiles projects/fmt-zsh-mlr). Runs
                 -- after shfmt; the two are order-independent — shfmt leaves the
                 -- `+ \` reflow byte-identical. Only active if the binary is on PATH.
                 -- A Lua formatter because conform drops a command formatter's
