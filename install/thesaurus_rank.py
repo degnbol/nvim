@@ -9,8 +9,8 @@ Writes thesaurus/english.ranked.txt, `word syn1 syn2 ...` per line: the
 synonyms of each word, most similar first (`rank` over counter-fitted vectors,
 then GloVe), without forms of the word, at most `N_SYNONYMS`. Writes
 thesaurus/english.forms.txt, `form base` per line: words of spell/en.dic and
-the WordNet exception lists whose base has a line in english.ranked.txt. Both
-files are sorted by byte order.
+the irregular forms of Open English WordNet (scripts/wordnet.py forms) whose
+base has a line in english.ranked.txt. Both files are sorted by byte order.
 
 Downloaded to $XDG_CACHE_HOME on first run:
 - counter-fitted vectors (Mrkšić et al. 2016, https://arxiv.org/abs/1603.00892;
@@ -19,7 +19,6 @@ Downloaded to $XDG_CACHE_HOME on first run:
 """
 
 import os
-import shutil
 import subprocess
 import urllib.parse
 import urllib.request
@@ -234,33 +233,26 @@ def base_forms(
     return forms
 
 
-def read_exceptions(paths: Iterable[Path]) -> dict[str, str]:
-    """Irregular forms of WordNet exception lists.
+def first_bases(lines: Iterable[str]) -> dict[str, str]:
+    """Single-word forms and their first base.
 
     Args:
-        paths: WordNet `*.exc` files, lines `form base1 base2 ...`.
+        lines: `form<TAB>base` lines.
 
     Returns:
-        Form to its first base, from the first file that lists the form.
-        Multi-word forms (with `_`) are left out.
+        Form to the base of the first line, in input order, that lists the
+        form. Lines whose
+        form or base has a space are left out.
+
+    >>> first_bases(["ran\\trun", "axes\\taxis", "axes\\taxe", "ice creams\\tice cream"])
+    {'ran': 'run', 'axes': 'axis'}
     """
-    exceptions: dict[str, str] = {}
-    for path in paths:
-        for line in path.read_text(encoding="latin-1").splitlines():
-            form, base, *_ = line.split()
-            if "_" not in form + base:
-                exceptions.setdefault(form, base)
-    return exceptions
-
-
-def wordnet_dict() -> Path:
-    """WordNet's dict directory: brew's, else the Linux package path."""
-    if brew := shutil.which("brew"):
-        prefix = subprocess.run(
-            [brew, "--prefix", "wordnet"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-        return Path(prefix, "dict")
-    return Path("/usr/share/wordnet/dict")
+    bases: dict[str, str] = {}
+    for line in lines:
+        form, base = line.split("\t")
+        if " " not in form + base:
+            bases.setdefault(form, base)
+    return bases
 
 
 def cached_download(url: str, directory: str) -> Path:
@@ -323,8 +315,13 @@ def main() -> None:
     dictionary = {
         w.lower() for w in (root / "spell/en.dic").read_text(encoding="latin-1").split()
     }
-    exceptions = read_exceptions(
-        wordnet_dict() / f"{pos}.exc" for pos in ("noun", "verb", "adj", "adv")
+    exceptions = first_bases(
+        subprocess.run(
+            [root / "scripts/wordnet.py", "forms"],
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
     )
     forms = base_forms(list(dictionary), set(ranked), exceptions)
     write_lines(

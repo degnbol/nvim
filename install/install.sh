@@ -12,6 +12,8 @@ cd install/
 # We are tracking the dic files in git so no need to build them.
 # ./spell.sh
 # ./wordnet.sh
+# Open English WordNet for the definitions of completion items.
+../scripts/wordnet.py download
 
 command -v npm > /dev/null || echo "Install npm to get LSP installs"
 

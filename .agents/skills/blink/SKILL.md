@@ -30,7 +30,7 @@ ins-completion, plus `<C-x><C-/>` for snippets (`request_modes` in
 
 | Chord | Providers |
 |---|---|
-| `<C-x><C-k>` | `dictionary_full` (the `dictionary` files plus WordNet lemmas, `spell/wordnet.txt`) |
+| `<C-x><C-k>` | `dictionary_full` (the `dictionary` files plus Open English WordNet lemmas, `spell/wordnet.txt`) |
 | `<C-x><C-t>` | `thesaurus` ('thesaurus' files); see below |
 | `<C-x><C-s>`, `<C-x>s` | `spell` (`spellsuggest()`) |
 | `<C-x><C-f>` | `path` |
@@ -45,18 +45,20 @@ Other chords stay native. `min_keyword_length` of `spell`, `dictionary` and
 A synonym replaces the word instead of finishing it, so `<C-x><C-t>`
 (`thesaurus.request`) deletes the whole keyword under the cursor and lists its
 synonyms. Typed text then filters the synonyms. `<C-c>`
-(`thesaurus.cancel`) puts the word back.
+(`thesaurus.cancel`) puts the word back. A selected synonym shows its WordNet
+definitions, as dictionary words do (`completion/wordnet.lua`, which runs
+`scripts/wordnet.py define`).
 
 'thesaurus' is `thesaurus/english.ranked.txt`: per word, up to 30 synonyms,
 forms of the word removed, most similar first by cosine similarity of
 counter-fitted word vectors (fitted to synonymy and antonymy, so antonyms
-rank low), then of GloVe vectors for synonyms without one. A selected synonym shows its WordNet definitions, as dictionary words
-do (`completion/wordnet.lua`). A word without a line is looked up as its base in `english.forms.txt`
-(`dogs dog`, `ran run`). Both are byte-sorted and read by binary search
+rank low), then of GloVe vectors for synonyms without one. A word without a
+line is looked up as its base in `english.forms.txt` (`dogs dog`, `ran run`). Both are byte-sorted and read by binary search
 (`thesaurus.lookup`). After `english.txt` changes, regenerate them with
 `install/thesaurus_rank.py`; install does not run it, as it downloads the
-counter-fitted vectors (~65 MB) and GloVe (~800 MB) and needs WordNet
-(`install/wordnet.sh`).
+counter-fitted vectors (~65 MB) and GloVe (~800 MB). `thesaurus_rank.py` reads
+irregular forms from `scripts/wordnet.py forms`, which needs the lexicon that
+install downloads.
 
 ## Snippets
 
