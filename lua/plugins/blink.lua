@@ -217,7 +217,12 @@ return {
                         },
                         path = {
                             -- When a path is relevant to complete, it usually should.
-                            score_offset = 10,
+                            -- Not the root directory alone: a lone `/` also starts
+                            -- operators, comments, regexes and commands.
+                            score_offset = function(ctx)
+                                local cp = require "completion.path"
+                                return cp.expanded_dirname(cp.opts, ctx) == "/" and -2 or 10
+                            end,
                             opts = require("completion.path").opts,
                         },
                         snippets = {
