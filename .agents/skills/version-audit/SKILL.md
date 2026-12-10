@@ -163,4 +163,7 @@ mode, so the Normal-mode `vim.snippet` jump maps were removed. LuaSnip sessions
   of `run(fn, cb)` moved to `on_complete` on a detached task; `Task:wait()`
   without a timeout waits forever.
 - Core sets `'omnifunc'` to the Lua function `vim.lsp.omnifunc`, not the string
-  `"v:lua.vim.lsp.omnifunc"`: compare option values with the function.
+  `"v:lua.vim.lsp.omnifunc"`. Some LSP configs still set the string, so
+  compare with both (`is_lsp_omnifunc` in `lua/plugins/blink.lua`).
+- `vim.opt`/`vim.bo` reject a list of numbers (`vartabstop = {4, 8}`): give
+  a comma-joined string.
