@@ -5,7 +5,7 @@ description: Neovim version audit procedure for this config. Use when neovim has
 
 # Neovim Version Audit
 
-Last audited: 0.12.6
+Last audited: 0.13.0
 
 ## Procedure
 
@@ -82,7 +82,6 @@ complete (not partial or experimental).
 | `json_encode(v)` | `vim.json.encode(v)` | 0.6 |
 | `json_decode(s)` | `vim.json.decode(s)` | 0.6 |
 | `delete(path)` | `vim.uv.fs_unlink(path)` | 0.10 |
-| `mkdir(path, "p")` | `vim.fn.mkdir()` still simpler for "p" flag | — |
 | `filereadable(p)` | `vim.uv.fs_stat(p)` | 0.10 |
 | `isdirectory(p)` | `vim.uv.fs_stat(p)` check `.type == "directory"` | 0.10 |
 | `system(cmd)` | `vim.system(cmd):wait()` | 0.10 |
@@ -90,6 +89,9 @@ complete (not partial or experimental).
 | `jobstart(cmd)` | `vim.system(cmd)` or `vim.uv.spawn()` | 0.10 |
 | `jobwait(ids, ms)` | `obj:wait(ms)` on the `vim.system` object (see `jobstart`) | 0.10 |
 | `timer_start(ms, fn)` | `vim.defer_fn(fn, ms)` or `vim.uv.new_timer()` | 0.10 |
+| `mkdir(path, "p")` | `vim.fs.mkdir(path, { parents = true })` | 0.13 |
+| `rpcnotify(ch, m, …)` | `vim.rpcnotify(ch, m, …)` | 0.13 |
+| `rpcrequest(ch, m, …)` | `vim.rpcrequest(ch, m, …)` | 0.13 |
 
 ### Functions with NO replacement (do not warn)
 
@@ -151,3 +153,14 @@ Config fixes:
 A `vim.snippet` session stops on any change from Insert or Select mode to Normal
 mode, so the Normal-mode `vim.snippet` jump maps were removed. LuaSnip sessions
 (blink's maps) are not affected.
+
+### 0.13.0 (2026-12-10)
+
+0.13 has no `news-0.13.txt`: `news.txt` is the release. Config fixes:
+
+- `vim._async` is removed. `utils/async`, `compile_db` and `utils/pkg_config`
+  use `vim.async`: `join` became child tasks under a `semaphore`; the callback
+  of `run(fn, cb)` moved to `on_complete` on a detached task; `Task:wait()`
+  without a timeout waits forever.
+- Core sets `'omnifunc'` to the Lua function `vim.lsp.omnifunc`, not the string
+  `"v:lua.vim.lsp.omnifunc"`: compare option values with the function.
