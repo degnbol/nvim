@@ -96,7 +96,7 @@ end)
 --- @param fn async fun(): any
 --- @return any result
 local function run(fn)
-    return require("vim._async").run(fn):wait()
+    return vim.async.run(fn):wait(60000)
 end
 
 describe("compile_db.infer_flags", function()
@@ -135,8 +135,8 @@ describe("compile_db.generate", function()
     it("writes one entry per source outside the project, once for concurrent calls", function()
         local root = project({ ["a.c"] = { '#include "a.h"' }, ["a.h"] = {}, ["sub/b.c"] = {} })
         local tasks = {}
-        for i = 1, 2 do tasks[i] = require("vim._async").run(function() return compile_db.generate(root) end) end
-        local results = vim.tbl_map(function(task) return task:wait() end, tasks)
+        for i = 1, 2 do tasks[i] = vim.async.run(function() return compile_db.generate(root) end) end
+        local results = vim.tbl_map(function(task) return task:wait(60000) end, tasks)
         assert.are.equal(results[1], results[2])
         assert.are.same({ "a.c", "a.h", "sub/b.c" }, tree(root))
 

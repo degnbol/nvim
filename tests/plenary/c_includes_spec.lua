@@ -47,7 +47,7 @@ end)
 describe("c_includes.search_dirs", function()
     it("reports the compiler's search dirs", function()
         if vim.fn.executable("clang") == 0 then return pending("clang not installed") end
-        local dirs = require("vim._async").run(function() return c_includes.search_dirs("clang", "c") end):wait()
+        local dirs = vim.async.run(function() return c_includes.search_dirs("clang", "c") end):wait(60000)
         assert.truthy(c_includes.find_header("stdio.h", dirs))
     end)
 end)
