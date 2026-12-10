@@ -8,7 +8,7 @@ describe("utils.formatprg.formatexpr", function()
         notes = {}
         vim.notify = function(msg, level) notes[#notes + 1] = { msg = msg, level = level } end
         vim.cmd("enew!")
-        vim.bo.formatexpr = "v:lua.require'utils.formatprg'.formatexpr()"
+        vim.bo.formatexpr = require("utils.formatprg").formatexpr
         vim.api.nvim_buf_set_lines(0, 0, -1, true, { "a", "b", "c" })
     end)
 

@@ -141,7 +141,7 @@ end
 ---@param pos [integer, integer] (row, col), 0-indexed
 ---@return string commentstring
 function M.commentstring_at(buf, pos)
-    local captures = vim.treesitter.get_captures_at_pos(buf, pos[1], pos[2])
+    local captures = vim.treesitter.get_captures(buf, pos)
     for i = #captures, 1, -1 do
         local id, metadata = captures[i].id, captures[i].metadata
         local commentstring = metadata["bo.commentstring"]

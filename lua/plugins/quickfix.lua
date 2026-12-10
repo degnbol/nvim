@@ -52,7 +52,7 @@ return {
                 hi.set("BqfPreviewTitle", { bold = true, underdouble = true, fg = hi.fg("Normal"), sp = hi.fg("Normal") })
             end)
 
-            function _G.qftf(info)
+            vim.o.qftf = function(info)
                 local items
                 local ret = {}
                 if info.quickfix == 1 then
@@ -107,8 +107,6 @@ return {
                 end
                 return ret
             end
-
-            vim.o.qftf = '{info -> v:lua._G.qftf(info)}'
 
             -- Adapt fzf's delimiter in nvim-bqf
             require('bqf').setup({

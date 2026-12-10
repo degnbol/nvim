@@ -36,7 +36,8 @@ o.smartindent = false -- set explicitly because some plugin changes it
 -- https://github.com/JuliaEditorSupport/julia-vim/blob/master/indent/julia.vim
 -- is terrible for julia, so definitely use
 -- treesitter indent, if for no other lang.
-vim.o.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+-- A wrapper: nvim-treesitter loads after this file.
+vim.o.indentexpr = function() return require("nvim-treesitter").indentexpr() end
 
 -- s: Don't say "search hit BOTTOM, continuing at TOP"
 -- A: Don't make ATTENTION warning when a swap file exists, i.e. file is open somewhere else.
@@ -169,7 +170,7 @@ vim.o.spellfile = config .. "/spell/custom.utf8.add"
 o.foldlevel = 99 -- don't close folds from the start
 o.foldminlines = 10 -- don't close trivial folds (automatically)
 o.foldmethod = 'expr'
-o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+o.foldexpr = vim.treesitter.foldexpr
 
 -- Setting it to "screen" reduces content jumping when splitting and unsplitting screens.
 -- Seems cleaner when doing e.g. goto-ref, then close qf.
@@ -204,14 +205,12 @@ vim.diagnostic.config {
 }
 
 -- <first line> … <lines hidden> … <last line>
-function FoldText()
+vim.o.foldtext = function()
     local linestart = vim.api.nvim_buf_get_lines(0, vim.v.foldstart - 1, vim.v.foldstart, false)[1]
     local lineend = vim.api.nvim_buf_get_lines(0, vim.v.foldend - 1, vim.v.foldend, false)[1]
     local line_count = vim.v.foldend - vim.v.foldstart + 1
     return linestart .. " … " .. line_count .. " … " .. lineend:match("%s*(.*)%s*")
 end
-
-vim.o.foldtext = "v:lua.FoldText()"
 vim.opt.fillchars:append('fold: ')
 
 -- Enable second pass hunk visual that aligns lines for a git diff better giving nicer overview of changes.

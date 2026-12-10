@@ -89,7 +89,7 @@ local function updateWidths()
     for i, width in ipairs(widths) do
         vartabstop[i] = width + 2
     end
-    vim.opt_local.vartabstop = vartabstop
+    vim.bo.vartabstop = table.concat(vartabstop, ",")
 end
 
 --- Not adding hidden text lengths.
@@ -157,7 +157,7 @@ local function updateVartabstop()
             table.insert(vartabstop, width + 2)
         end
     end
-    vim.opt_local.vartabstop = vartabstop
+    vim.bo.vartabstop = table.concat(vartabstop, ",")
 end
 
 

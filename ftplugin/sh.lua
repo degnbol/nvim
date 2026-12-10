@@ -25,5 +25,5 @@ if vim.fn.executable("shfmt") == 1 then
     end
     vim.opt_local.formatprg = prg
     -- stderr (shfmt syntax errors, fmt-zsh-mlr warnings) as notifications
-    vim.opt_local.formatexpr = "v:lua.require'utils.formatprg'.formatexpr()"
+    vim.opt_local.formatexpr = require("utils.formatprg").formatexpr
 end

@@ -84,6 +84,14 @@ local function show(providers)
     end
 end
 
+--- Whether an 'omnifunc' value is the LSP omnifunc: the Lua function core sets,
+--- or the `v:lua` string some LSP configs still set.
+--- @param omnifunc string|function
+--- @return boolean
+local function is_lsp_omnifunc(omnifunc)
+    return omnifunc == vim.lsp.omnifunc or omnifunc == "v:lua.vim.lsp.omnifunc"
+end
+
 --- Insert-mode CTRL-X chords that open the completion menu, in place of native
 --- ins-completion (`:h ins-completion`).
 --- @type { [1]: string, [2]: fun(), [3]: string }[] lhs, rhs, description
@@ -94,7 +102,7 @@ local request_modes = {
     { "<C-x>s", show { "spell" }, "Spelling suggestions" },
     { "<C-x><C-f>", show { "path" }, "File names" },
     { "<C-x><C-o>", show(function()
-        return { vim.bo.omnifunc == "v:lua.vim.lsp.omnifunc" and "lsp" or "omni" }
+        return { is_lsp_omnifunc(vim.bo.omnifunc) and "lsp" or "omni" }
     end), "Omni completion" },
     { "<C-x><C-n>", show { "buffer" }, "Buffer words" },
     { "<C-x><C-p>", show { "buffer" }, "Buffer words" },
@@ -205,6 +213,8 @@ return {
                             -- Change this so we don't have to wait for zero LSP results before getting buffer.
                             fallbacks = {},
                         },
+                        -- blink's default compares with the `v:lua` string only.
+                        omni = { enabled = function() return not is_lsp_omnifunc(vim.bo.omnifunc) end },
                         -- The snippets of the LSP servers, for <C-x><C-/>.
                         lsp_snippets = {
                             name = "LSP",
