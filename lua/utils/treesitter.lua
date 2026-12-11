@@ -25,6 +25,19 @@ function M.lang_tree_at(buf, pos)
     return parser and parser:language_for_range { pos[1], pos[2], pos[1], pos[2] }
 end
 
+---The byte after a node in its source: "\n" at the end of a line that is not
+---the last, "" at the end of the source.
+---@param node TSNode
+---@param source integer|string buffer or string
+---@return string
+function M.byte_after(node, source)
+    local row, col, byte = node:end_()
+    if type(source) == "string" then return source:sub(byte + 1, byte + 1) end
+    local lines = vim.api.nvim_buf_get_lines(source, row, row + 2, false)
+    local char = (lines[1] or ""):sub(col + 1, col + 1)
+    return (char == "" and lines[2]) and "\n" or char
+end
+
 ---Matches of the `textobjects` query of one language tree that intersect a
 ---range of rows, each as the ranges
 ---of its captures among `captures`, with directives such as `#offset!`
