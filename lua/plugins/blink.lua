@@ -368,7 +368,11 @@ return {
                         selection = {
                             preselect = false,
                             auto_insert = function(ctx)
-                                return ctx.mode ~= 'cmdline' and vim.bo.buftype ~= "prompt"
+                                if ctx.mode == 'cmdline' or vim.bo.buftype == "prompt" then return false end
+                                -- nvim 0.13 multicursor: each preview after the first is added at the other
+                                -- cursors instead of replacing the last (Lua/API edits mirror as residual text).
+                                local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+                                return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) == 0
                             end,
                         },
                     },
