@@ -1,0 +1,119 @@
+title: Prose wrap pairs inline-math dollars as the renderer does
+summary: "agentic.nvim wrap_line takes unbreakable spans from the
+  markdown_inline parse: code spans and latex_block nodes the host injects, so
+  wrapping matches rendering."
+kind: bug
+priority: 3
+evidence: observed
+motivation: wrap_line makes every `$…$` pair unbreakable. The renderer now skips
+  some pairs (`$HOME or $PATH`, `$5 and $10`), but wrap_line still cannot break
+  inside them. An escaped `\$` inside math closes the span in wrap_line but not
+  in the grammar, so a break can fall inside a rendered span.
+background: "wrap_line (modules/agentic.nvim/lua/agentic/utils/text_wrap.lua)
+  opens a span at a `$` or backtick run and closes it at the next equal run
+  (`line:find(delim, run_end, true)`), with no escape or flanking rule. The chat
+  buffer parses as markdown. markdown_inline makes a `latex_block` from any two
+  equal unescaped `$` runs outside code spans, and reads `\\$` as a
+  backslash_escape; inside a code span a backslash is literal. This config's
+  queries/markdown_inline/injections.scm filters the latex injection with
+  `#dollar-math?` (lua/utils/latex.lua `is_dollar_math`); a rejected span gets
+  no image but still uses up its closing `$`. That filter is in the uncommitted
+  dollar-math worktree; this plan's tests set their own query, so only the
+  user-visible effect needs it. Measured: `costs \\$5 and \\$10` is two
+  backslash_escapes in the grammar but one span in wrap_line; `x $a \\$ b$ y` is
+  one latex_block but closes at `\\$` in wrap_line; `$HOME or $PATH and $x$ z`
+  gives latex_blocks `$HOME or $` and `$x$`. markdown_inline.lua `M.words`
+  already splits inline markdown via tree-sitter (used by markdown_table)."
+decisions:
+  - id: d-rule
+    issue: How wrap_line gets the dollar-math rule, which lives in this config
+      (lua/utils/latex.lua), not in agentic.nvim. A plugin must not require its
+      host config.
+    provenance: user
+    alternatives:
+      - id: a2
+        option: Copy is_dollar_math into agentic.nvim
+        reason: "No parse cost; two copies can drift. Applies in every host: a host with
+          the default injection query renders `$5 and $10` as math while
+          wrap_line splits it"
+      - id: a3
+        option: Move is_dollar_math into agentic.nvim; this config requires it from
+          there
+        reason: One copy; a generic markdown rule then lives in a chat plugin. Same host
+          disagreement as a2
+    what: "Ask tree-sitter: parse the line as markdown_inline; code_span nodes and
+      the latex_block nodes the host's injections query injects are the atomic
+      ranges. The grammar supplies escapes, code-span precedence and run
+      lengths."
+    reason: User chose it. Wrapping then matches rendering in every host, and the
+      hand-written delimiter scanner goes away
+    changes:
+      - id: c-words
+        kind: modify
+        path: agentic.nvim:lua/agentic/utils/markdown_inline.lua
+        symbol: M.words
+        what: "Private `injected_math(root, text)`: ids of latex_block nodes the
+          markdown_inline injections query (`query.get`) captures as injection
+          content; none without a query. M.words drops other latex_blocks from
+          gap_atoms and nested. Table cells like `$5 and $10` then wrap."
+      - id: c-wrap
+        kind: modify
+        path: agentic.nvim:lua/agentic/utils/text_wrap.lua
+        symbol: wrap_line
+        what: "Replace the hand-written scanner with `MarkdownInline.plain_words(line)`;
+          keep the `#line <= width` early return and prefix/indent logic. Sanity
+          check: time `wrap_prose` on a long reply before and after."
+        needs:
+          - c-plain
+      - id: c1
+        kind: modify
+        path: agentic.nvim:lua/agentic/utils/text_wrap.test.lua
+        what: 'Add the outcome cases. Tests set a markdown_inline injections query whose
+          latex pattern has `#not-lua-match? @injection.content "^%$%u"`,
+          restored in after_each with
+          `vim.treesitter.query.set("markdown_inline", "injections", nil)`
+          (cast: its text param is annotated string).'
+      - id: c2
+        kind: modify
+        path: agentic.nvim:lua/agentic/utils/markdown_inline.test.lua
+        what: 'With the test query: `words("$HOME or $PATH")` texts are `$HOME`, `or`,
+          `$PATH`, also inside `**…**`; `plain_words("*a `b c` d*")` is `{ "*a",
+          "`b c`", "d*" }`. Default query: `$a b$` is one word.'
+      - id: c-plain
+        kind: add
+        path: agentic.nvim:lua/agentic/utils/markdown_inline.lua
+        symbol: M.plain_words
+        signature: "M.plain_words(text: string): string[]"
+        what: Words of inline markdown split at whitespace outside code spans and
+          injected math, at any depth (query `[(code_span) (latex_block)]
+          @atom`, filtered by injected_math); markup stays in the words. Uses
+          `runs`.
+outcome:
+  - id: o1
+    behaviour: "Width 1, exact lines: `costs \\$5 and \\$10` →
+      `{\"costs\",\"\\$5\",\"and\",\"\\$10\"}`; `x $a \\$ b$ y` → `{\"x\",\"$a
+      \\$ b$\",\"y\"}`; `x \\\\$a b$ y` → `{\"x\",\"\\\\$a b$\",\"y\"}`."
+    test: agentic.nvim:lua/agentic/utils/text_wrap.test.lua
+  - id: o2
+    behaviour: "Width 1, test query: `$HOME or $PATH` →
+      `{\"$HOME\",\"or\",\"$PATH\"}`; `the $n$th` → `{\"the\",\"$n$th\"}`; `x $a
+      b$ y` → `{\"x\",\"$a b$\",\"y\"}`; `**$HOME or $PATH**` splits into three
+      words."
+    test: agentic.nvim:lua/agentic/utils/text_wrap.test.lua
+  - id: o3
+    behaviour: "Width 1, test query, pairing follows the grammar: `$HOME or $PATH
+      and $x$ z` → `{\"$HOME\",\"or\",\"$PATH\",\"and\",\"$x$\",\"z\"}`."
+    test: agentic.nvim:lua/agentic/utils/text_wrap.test.lua
+  - id: o4
+    behaviour: "Regression guard, width 1: `` x `a \\` b` y `` → `` {\"x\",\"`a
+      \\`\",\"b`\",\"y\"} ``; `` *a `b c` d* `` keeps `` `b c` `` as one word
+      (nested atom)."
+    test: agentic.nvim:lua/agentic/utils/text_wrap.test.lua
+non_goals:
+  - id: n1
+    text: Spans that cross a soft line break, including a streamed tail whose `$a b`
+      breaks before its closing `$` arrives (the old scanner has the same
+      defect).
+review:
+  date: 2026-12-11
+  hash: 3404716d774c9e0d15fa473eef29b1d92d6a1887340149942f335548bee9d1db
