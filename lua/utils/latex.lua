@@ -1,3 +1,5 @@
+local ts = require "utils/treesitter"
+
 local M = {}
 
 --- Whether a delimited LaTeX math source is inline (`$…$`, `$`…`$`, `\(…\)`)
@@ -18,6 +20,36 @@ function M.math_body(src)
     local body = vim.trim(src):gsub("^%$+`?", ""):gsub("`?%$+$", "")
         :gsub("^\\[%[%(]", ""):gsub("\\[%]%)]$", "")
     return body
+end
+
+--- Whether a `$`-delimited span in prose is math. It is not math when the
+--- closing `$` starts a word, as a shell variable or amount does (`[%w_{(]`
+--- follows it), and only one of the two inner sides of the delimiters is
+--- whitespace. That rejects `$HOME or $PATH` and `$5 and $10`, and keeps
+--- `$a$`, `$ a $`, `$ a$`, `4$\cdot$5` and `$n$th`. `$HOME/$USER` stays math:
+--- no whitespace inside separates it from `$a$b`.
+--- @param span string the span with its delimiters, e.g. `$a + b$`
+--- @param after string the text after the closing delimiter; "" at the end
+--- @return boolean
+function M.is_dollar_math(span, after)
+    if not after:find("^[%w_{(]") then return true end
+    local n = #span:match("^%$*")
+    local padded_open = span:sub(n + 1, n + 1):find("^%s") ~= nil
+    local padded_close = span:sub(-n - 1, -n - 1):find("^%s") ~= nil
+    return padded_open == padded_close
+end
+
+--- Query predicate `(#dollar-math? @capture)`: whether the captured
+--- `$`-delimited span is math, judged by `is_dollar_math` with the character
+--- after the capture (`byte_after`).
+--- @param match table<integer, TSNode[]>
+--- @param _ integer pattern index (unused)
+--- @param source integer|string buffer or string
+--- @param pred any[]
+--- @return boolean
+function M.dollar_math_predicate(match, _, source, pred)
+    local node = match[pred[2]][1]
+    return M.is_dollar_math(vim.treesitter.get_node_text(node, source), ts.byte_after(node, source))
 end
 
 --- TeX that makes `\setmathfont` also record each call, for `cell_fit_tex` to

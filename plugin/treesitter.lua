@@ -40,6 +40,8 @@ vim.treesitter.query.add_predicate(
     "has-arg?", ts_utils.has_arg, { force = true })
 vim.treesitter.query.add_predicate(
     "regex-pattern?", ts_utils.is_regex_pattern, { force = true })
+vim.treesitter.query.add_predicate(
+    "dollar-math?", require("utils/latex").dollar_math_predicate, { force = true })
 -- Registered here with the rest and not in plugin/chem.lua, because a query
 -- naming a predicate no one has registered does not degrade: the parse throws
 -- and the buffer goes unhighlighted.

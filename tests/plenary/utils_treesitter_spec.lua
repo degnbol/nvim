@@ -69,3 +69,34 @@ describe("commentstring_at", function()
         assert.are.equal("## %s", ts.commentstring_at(buf, { 0, 6 }))
     end)
 end)
+
+describe("byte_after", function()
+    local query = vim.treesitter.query.parse("markdown_inline", "(code_span) @c")
+
+    --- The byte after the first code span of `src`, parsed from a buffer or a string.
+    --- @param src string
+    --- @param from_buffer boolean
+    --- @return string
+    local function after_code_span(src, from_buffer)
+        local source = src
+        if from_buffer then
+            source = vim.api.nvim_create_buf(false, true)
+            vim.api.nvim_buf_set_lines(source, 0, -1, false, vim.split(src, "\n", { plain = true }))
+        end
+        local tree = vim.treesitter.get_string_parser(src, "markdown_inline"):parse()[1]
+        local _, node = query:iter_captures(tree:root(), src)()
+        return ts.byte_after(node, source)
+    end
+
+    for _, case in ipairs {
+        { "`a`b", "b" },
+        { "`a`\nb", "\n" },
+        { "`a`", "" },
+    } do
+        for _, from_buffer in ipairs { true, false } do
+            it(("is %q after %q from a %s"):format(case[2], case[1], from_buffer and "buffer" or "string"), function()
+                assert.are.equal(case[2], after_code_span(case[1], from_buffer))
+            end)
+        end
+    end
+end)

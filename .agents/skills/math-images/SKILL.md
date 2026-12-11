@@ -86,6 +86,11 @@ Intended consequences (not bugs):
 
 ## snacks.image specifics
 
+snacks finds markdown math through the injected latex tree, so only the `$…$`
+spans that `queries/markdown_inline/injections.scm` injects render; its
+`#dollar-math?` predicate (rule: `utils/latex.lua` `is_dollar_math`) rejects
+prose such as `$HOME or $PATH`.
+
 snacks runs every image type through one fit-into-a-cell-box pipeline and, for
 math, **discards the `$`/`$$`/`\[` delimiter and always wraps display `\[…\]`** —
 so inline vs block is indistinguishable downstream and display glue makes even
