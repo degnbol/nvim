@@ -26,19 +26,19 @@ local hooks = {
         if not ev.data.active then vim.cmd.packadd("markdown-preview.nvim") end
         vim.fn["mkdp#util#install"]()
     end,
-    ["blink-cmp-dictionary"] = function()
-        if vim.fn.executable("brew") == 1 then
-            run({ "brew", "install", "wordnet" })
-        else
-            vim.notify("brew not found, skipping wordnet install for blink-cmp-dictionary", vim.log.levels.WARN)
-        end
-    end,
     ["vimtex"] = function()
         if vim.fn.executable("brew") == 1 then
             local cmd = { "brew", "install", "pstree" }
             vim.system(cmd, { text = true }, function(obj) util.notify_failure(cmd, obj) end)
         else
             vim.notify("brew not found, skipping pstree install for vimtex", vim.log.levels.WARN)
+        end
+    end,
+    -- Only on update: a fresh clone happens at startup, before the parser is
+    -- registered, and the install list in lua/plugins/treesitter.lua builds it.
+    ["tree-sitter-wesl"] = function(ev)
+        if ev.data.kind == "update" then
+            require("nvim-treesitter").install("wesl", { force = true })
         end
     end,
     ["math-conceal.nvim"] = function(ev)

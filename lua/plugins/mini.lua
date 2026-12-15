@@ -42,29 +42,17 @@ return {
                     replace = 'cs',      -- Replace surrounding
                     update_n_lines = '', -- Update `n_lines`
                 },
-                custom_surroundings = {
-                    -- [d]elete, e.g. only as cstd to delete surround """
-                    ['d'] = { output = { left = '', right = '' } },
-                    -- normally used for tags such as <div> </div> which is cool but I don't use them so t for triple
-                    ['t'] = {
-                        -- figured out these patterns from the [[ ]] example in :h MiniSurround.config
-                        input = { '%"%"%"().-()%"%"%"' },
-                        output = { left = '"""', right = '"""' }
-                    },
-                    -- Taken from `:h MiniSurround.config` for use in lua.
-                    -- I never really use the open versions of brackets that adds space so we override '['.
-                    ['['] = {
-                        input = { '%[%[().-()%]%]' },
-                        output = { left = '[[', right = ']]' },
-                    },
-                    -- for latex ``...'', ~ is chosen since it is shift+`
-                    ['~'] = {
-                        input = { "``().-()''" },
-                        output = { left = '``', right = "''" },
-                    },
-                },
+                custom_surroundings = require 'surroundings',
                 -- Number of lines within which surrounding is searched
                 n_lines = 100,
+            }
+
+            local textobjects = require "textobjects"
+            require('mini.ai').setup {
+                custom_textobjects = vim.tbl_map(function(o) return o.spec end, textobjects),
+                -- Keep Neovim's built-in `an`/`in` (incremental selection)
+                -- and `al`/`il` (line, from Neovim 0.13).
+                mappings = { around_next = '', inside_next = '', around_last = '', inside_last = '' },
             }
 
             -- Remap adding surrounding to Visual mode selection
@@ -132,6 +120,15 @@ return {
 
 
             local clue = require 'mini.clue'
+
+            local textobject_clues = {}
+            for id, textobject in pairs(textobjects) do
+                if textobject.desc then
+                    for _, ai_type in ipairs { 'i', 'a' } do
+                        table.insert(textobject_clues, { mode = 'x', keys = ai_type .. id, desc = textobject.desc })
+                    end
+                end
+            end
 
             clue.setup {
                 triggers = {
@@ -244,6 +241,7 @@ return {
                         submode_navigate = true,
                         submode_resize = true,
                     },
+                    textobject_clues,
                 },
 
                 window = {

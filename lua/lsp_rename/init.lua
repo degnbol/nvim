@@ -16,17 +16,16 @@ local matchers = {
 }
 
 --- Convert a matcher's byte-column edit to an `lsp.TextEdit` in `encoding`.
---- @param bufnr integer
+--- @param lines string[] the buffer's lines
 --- @param edit lsp_rename.Edit
 --- @param encoding string
 --- @return lsp.TextEdit
-local function to_text_edit(bufnr, edit, encoding)
-    local util = vim.lsp.util
+local function to_text_edit(lines, edit, encoding)
     --- @type lsp.TextEdit
     local text_edit = {
         range = {
-            start = { line = edit.srow, character = util.character_offset(bufnr, edit.srow, edit.scol, encoding) },
-            ["end"] = { line = edit.erow, character = util.character_offset(bufnr, edit.erow, edit.ecol, encoding) },
+            start = { line = edit.srow, character = vim.str_utfindex(lines[edit.srow + 1], encoding, edit.scol, false) },
+            ["end"] = { line = edit.erow, character = vim.str_utfindex(lines[edit.erow + 1], encoding, edit.ecol, false) },
         },
         newText = edit.newText,
     }
@@ -46,7 +45,7 @@ local function augment(workspace_edit, ctx)
     for _, file in ipairs(files) do
         local edit = file.edits[1]
         if edit then
-            local bufnr = vim.uri_to_bufnr(file.uri)
+            local bufnr = vim.uri.to_buf(file.uri)
             vim.fn.bufload(bufnr)
             old = lsp.range_text(bufnr, edit.range, encoding)
             new = edit.newText
@@ -56,14 +55,15 @@ local function augment(workspace_edit, ctx)
     if not old or old == new then return end
 
     for _, file in ipairs(files) do
-        local bufnr = vim.uri_to_bufnr(file.uri)
+        local bufnr = vim.uri.to_buf(file.uri)
         vim.fn.bufload(bufnr)
         local fts = matchers[vim.bo[bufnr].filetype]
         if fts then
-            local src = table.concat(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), "\n")
+            local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+            local src = table.concat(lines, "\n")
             for _, matcher in ipairs(fts) do
                 for _, edit in ipairs(matcher.edits(src, old, new)) do
-                    file.edits[#file.edits + 1] = to_text_edit(bufnr, edit, encoding)
+                    file.edits[#file.edits + 1] = to_text_edit(lines, edit, encoding)
                 end
             end
         end

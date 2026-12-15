@@ -34,6 +34,7 @@ if vim.fn.executable("npm") == 1 and vim.fn.executable("cargo") == 1 then
 		-- "typos",
 		-- "typos_lsp",
 		-- "openscad_lsp", -- for 3d printing
+		"wgsl_analyzer", -- For WESL. https://wesl-lang.dev/docs/Internals
 	}
 end
 
@@ -42,6 +43,13 @@ return {
 		"kitty-conf.nvim",
 		load = function() end,
 		ft = "kitty",
+	},
+	{
+		"symbol-ls.nvim",
+		load = function() end,
+		after = function()
+			require("symbol-ls").setup({ filetypes = { "markdown", "AgenticChat" } })
+		end,
 	},
 	-- scala (not yet in Mason)
 	{
@@ -227,7 +235,6 @@ return {
 			local crates = require("crates")
 			crates.setup({
 				completion = {
-					cmp = { enabled = false },
 					crates = {
 						enabled = true,
 						max_results = 8, -- The maximum number of search results to display
@@ -236,9 +243,6 @@ return {
 				},
 				lsp = {
 					enabled = true,
-					on_attach = function(client, bufnr)
-						-- the same on_attach function as for your other lsp's
-					end,
 					actions = true,
 					completion = true,
 					hover = true,

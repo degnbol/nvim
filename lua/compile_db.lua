@@ -4,7 +4,6 @@ local async = require "utils/async"
 local util = require "utils/init"
 local c_includes = require "utils/c_includes"
 local pkg_config = require "utils/pkg_config"
-local vim_async = require "vim._async"
 
 local M = {}
 
@@ -84,7 +83,7 @@ local function read_includes(paths)
         else
             table.insert(unreadable, err)
         end
-        if i % files_per_chunk == 0 then vim_async.await(1, vim.schedule) end
+        if i % files_per_chunk == 0 then vim.async.await(1, vim.schedule) end
     end
     if #unreadable > 0 then
         vim.notify("compile_db: cannot read\n" .. table.concat(unreadable, "\n"), vim.log.levels.WARN)
@@ -146,7 +145,7 @@ end
 --- @param sources string[] absolute paths
 --- @param flags string[] compile flags shared by all sources
 function M.write(dir, root, sources, flags)
-    vim.fn.mkdir(dir, "p")
+    vim.fs.mkdir(dir, { parents = true })
     local entries = vim.tbl_map(function(file)
         local arguments = vim.list_extend(vim.list_extend({ "clang" }, flags), { "-c", file })
         return { directory = root, file = file, arguments = arguments }
@@ -185,9 +184,10 @@ end)
 --- @param root string project root
 --- @param callback fun(result: compile_db.Result|nil) nil on failure; called on the main loop
 local function generate_then(root, callback)
-    vim_async.run(function() return M.generate(root) end, function(err, result)
+    -- Detached: a caller inside another task would otherwise make it the parent.
+    vim.async.run(M.generate, root):detach():on_complete(function(err, result)
         vim.schedule(function()
-            if err then vim.notify("compile_db: " .. err, vim.log.levels.ERROR) end
+            if err then vim.notify("compile_db: " .. tostring(err), vim.log.levels.ERROR) end
             callback(result)
         end)
     end)

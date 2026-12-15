@@ -35,6 +35,19 @@ describe("insert_around", function()
     end)
 end)
 
+describe("upvalue", function()
+    local a, b = {}, {}
+    local function f() return a, b end
+
+    it("returns the value of the named upvalue", function()
+        assert.are.equal(b, util.upvalue(f, "b"))
+    end)
+
+    it("errors on a name the function does not capture", function()
+        assert.has_error(function() util.upvalue(f, "c") end)
+    end)
+end)
+
 describe("is_comment_line", function()
     it("matches the whole leader after leading blanks", function()
         assert.is_true(util.is_comment_line(" \t// x", "//"))
@@ -48,6 +61,22 @@ describe("is_comment_line", function()
 
     it("matches nothing without a leader", function()
         assert.is_false(util.is_comment_line("x", ""))
+    end)
+end)
+
+describe("comment_delimiters", function()
+    it("pairs three-part starts and ends, and keeps one-part leaders", function()
+        assert.are.same({
+            { left = "/*", right = "*/" },
+            { left = "///" },
+            { left = "#" },
+        }, util.comment_delimiters "s1:/*,mb:*,ex:*/,:///,b:#")
+    end)
+    it("skips first-line-only leaders, which mark list items", function()
+        assert.are.same({ { left = "#" } }, util.comment_delimiters "b:#,fb:-")
+    end)
+    it("unescapes commas", function()
+        assert.are.same({ { left = "a,b" } }, util.comment_delimiters ":a\\,b")
     end)
 end)
 
@@ -76,6 +105,17 @@ describe("comment_leader", function()
             vim.api.nvim_exec_autocmds("OptionSet", { pattern = "commentstring" })
         end)
         assert.are.equal(";", util.comment_leader(buf))
+    end)
+end)
+
+describe("commentstring_delimiter", function()
+    it("is the trimmed text around %s", function()
+        assert.are.same({ left = "/*", right = "*/" }, util.commentstring_delimiter "/* %s */")
+        assert.are.same({ left = "#" }, util.commentstring_delimiter "# %s")
+    end)
+    it("has an empty left without one", function()
+        assert.are.same({ left = "" }, util.commentstring_delimiter "%s")
+        assert.are.same({ left = "" }, util.commentstring_delimiter "")
     end)
 end)
 

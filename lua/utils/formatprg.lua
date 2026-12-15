@@ -7,8 +7,7 @@ local M = {}
 ---failing first stage would replace them with the empty output of the next.
 ---Falls back to internal formatting when 'formatprg' is empty, and in Insert and
 ---Replace mode, where 'formatexpr' is called for auto-wrap at 'textwidth'.
----Use as `formatexpr=v:lua.require'utils.formatprg'.formatexpr()` (`v:lua` does
----not parse a `/` in the module name).
+---Use as `vim.bo.formatexpr = require("utils.formatprg").formatexpr`.
 ---@return integer 0 when handled, 1 to fall back to internal formatting
 function M.formatexpr()
     local prg = vim.o.formatprg

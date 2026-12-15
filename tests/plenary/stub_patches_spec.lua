@@ -260,7 +260,7 @@ local function declaring_server(path)
                     result = { capabilities = { declarationProvider = true } }
                 elseif method == "textDocument/declaration" then
                     local top = { line = 0, character = 0 }
-                    result = { uri = vim.uri_from_fname(path), range = { start = top, ["end"] = top } }
+                    result = { uri = vim.uri.from_fname(path), range = { start = top, ["end"] = top } }
                 end
                 callback(nil, result, request_id)
                 if on_reply then on_reply(request_id) end
@@ -377,7 +377,7 @@ local function assert_documents(buf, client, site)
     local position = assert(stub_patches.imports(buf).fakepkg)
     local result = assert(request(client, buf, "textDocument/declaration", position))
     local location = vim.islist(result) and result[1] or result
-    local env = assert(stub_patches.env_of(vim.uri_to_fname(location.uri or location.targetUri)))
+    local env = assert(stub_patches.env_of(vim.uri.to_fname(location.uri or location.targetUri)))
     assert.are.equal(vim.uv.fs_realpath(site .. "/fakepkg-stubs"), vim.uv.fs_realpath(env.stubs))
 
     stub_patches.consider(env)

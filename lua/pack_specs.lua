@@ -16,9 +16,7 @@ vim.pack.add({
     gh("andymass/vim-matchup"),
     gh("tpope/vim-characterize"),
     gh("lewis6991/fileline.nvim"),
-    gh("kana/vim-textobj-user"),
     gh("kana/vim-arpeggio"),
-    gh("glts/vim-textobj-comment"),
     gh("chrisgrieser/nvim-various-textobjs"),
     gh("monaqa/dial.nvim"),
     gh("linrongbin16/gentags.nvim"),
@@ -138,13 +136,14 @@ vim.pack.add({
     gh("Wansmer/treesj"),
     gh("AckslD/nvim-trevJ.lua"),
     gh("AndrewRadev/splitjoin.vim"),
-    gh("sgur/vim-textobj-parameter"),
     gh("flwyd/vim-conjoin"),
 
     -- Treesitter
     { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
     { src = gh("nvim-treesitter/nvim-treesitter-textobjects"), version = "main" },
     gh("romgrk/nvim-treesitter-context"),
+    -- Grammar sources, built by nvim-treesitter (lua/plugins/treesitter.lua).
+    { src = gh("webgpu-tools/tree-sitter-wesl"), version = vim.version.range("*") },
 
     -- UI
     gh("tyru/capture.vim"),
@@ -153,14 +152,10 @@ vim.pack.add({
     gh("jake-stewart/auto-cmdheight.nvim"),
     gh("b0o/incline.nvim"),
 
-    -- Completion (blink.cmp + compat sources)
+    -- Completion (blink.cmp + sources)
     { src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
-    gh("saghen/blink.compat"),
     gh("folke/lazydev.nvim"),
-    gh("Kaiser-Yang/blink-cmp-dictionary"),
-    gh("hrsh7th/cmp-nvim-lua"),       -- blink.compat source
-    gh("tamago324/cmp-zsh"),           -- blink.compat source
-    gh("davidmh/cmp-nerdfonts"),       -- blink.compat source
+    gh("MahanRahmati/blink-nerdfont.nvim"),
     gh("honza/vim-snippets"),
     gh("rafamadriz/friendly-snippets"),
 

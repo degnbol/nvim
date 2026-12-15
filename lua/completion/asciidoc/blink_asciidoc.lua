@@ -149,6 +149,14 @@ function M:_load_async()
     end)
 end
 
+-- `%` starts an option shorthand (`[%header]`). `:` and `!` are not trigger
+-- characters: a trigger character starts a new completion context, in which
+-- this source's items sort before the snippet items (`:ema` would show
+-- `:experimental`, not the `:email` snippet).
+function M:get_trigger_characters()
+    return { '%' }
+end
+
 -- Get completions based on the current word prefix and cached items
 function M:get_completions(context, callback)
     -- self:_lazy_load()

@@ -14,6 +14,8 @@ vim.treesitter.language.register("smarts", "smiles")
 -- named after the fence tag. This maps to the typst parser only when typc isn't
 -- built, which parses markup-first, so bare code lines (`let x = …`) stay plain.
 vim.treesitter.language.register("typst", "typc")
+-- WESL is a superset of WGSL.
+vim.treesitter.language.register("wesl", "wgsl")
 
 local ts_utils = require "utils/treesitter"
 vim.treesitter.query.add_directive(
@@ -37,9 +39,9 @@ vim.treesitter.query.add_predicate(
 vim.treesitter.query.add_predicate(
     "has-arg?", ts_utils.has_arg, { force = true })
 vim.treesitter.query.add_predicate(
-    "comment-line?", ts_utils.comment_line, { force = true })
-vim.treesitter.query.add_predicate(
     "regex-pattern?", ts_utils.is_regex_pattern, { force = true })
+vim.treesitter.query.add_predicate(
+    "dollar-math?", require("utils/latex").dollar_math_predicate, { force = true })
 -- Registered here with the rest and not in plugin/chem.lua, because a query
 -- naming a predicate no one has registered does not degrade: the parse throws
 -- and the buffer goes unhighlighted.
@@ -59,7 +61,6 @@ local additional_vim_regex_highlighting = {
     -- We enable it, but avoid any default syntax hl and only set custom syntax hl in syntax/julia.vim.
     "julia",
     "sql",  -- custom postgres highlight in syntax/sql.vim
-    "wgsl", -- custom in syntax/wgsl.vim
 }
 
 --- Start treesitter highlighting on a buffer, and announce that it did.

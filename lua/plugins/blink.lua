@@ -1,4 +1,6 @@
 local map = require "utils/keymap"
+local ngram = require "completion.ngram"
+local prose = require "completion.prose"
 -- Using blink since it seems to be more responsive,
 -- and allows typo, frecency, etc.
 
@@ -20,14 +22,12 @@ local source_icon = {
     nvim_lua       = " ",
     nerdfonts      = "󰊪 ",
     latex_symbols  = " ",
-    vimtex         = " ",
     calc           = " ",
     path           = "/ ",
     dictionary     = " ",
+    thesaurus      = " ",
     spell          = " ",
-    treesitter     = " ",
     zsh            = "󰞷 ",
-    plugins        = " ",
     pymol_settings = " ",
     mlr            = "󰓫 ",
     pymol_select   = " ",
@@ -38,14 +38,76 @@ local source_icon = {
 }
 
 -- No "lsp": bashls (a bash server) completes generic PATH executables, fully
--- duplicating cmp-zsh's context-aware command/flag completion -- but with no
+-- duplicating the zsh source's context-aware command/flag completion -- but with no
 -- sortText, so its items tie on score and win the unstable sort, burying the
--- obvious short command (`run` behind `run-clang-tidy`). cmp-zsh owns command
+-- obvious short command (`run` behind `run-clang-tidy`). The zsh source owns command
 -- completion; bashls stays attached for hover/diagnostics/symbols, and the
 -- buffer source still covers in-file identifiers.
 local zsh_sources = { "mlr_columns", "zsh", "path", "snippets", "buffer" }
 
-local only_snippets = false
+source_icon.dictionary_full = source_icon.dictionary
+source_icon.lsp_snippets = source_icon.snippets
+
+--- A source list function: `sources`, plus the dictionary when the cursor is in prose.
+--- The function parses the cursor row of the current buffer's tree-sitter tree.
+--- @param sources string[] Provider ids.
+--- @return fun(): string[]
+local function with_prose(sources)
+    local with_dictionary = vim.list_extend(vim.deepcopy(sources), { "dictionary" })
+    return function()
+        local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+        -- The highlighter parses on redraw, so the tree misses what was just typed.
+        local highlighter = vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()]
+        if highlighter then highlighter.tree:parse({ row - 1, row }) end
+        return prose.is_prose(0, row - 1, col) and with_dictionary or sources
+    end
+end
+
+--- A provider min_keyword_length: 0 when the menu was opened manually (a chord,
+--- <C-space>, <C-n>), else `n`.
+--- @param n integer Minimum keyword length for automatic triggers.
+--- @return fun(ctx: blink.cmp.Context): integer
+local function min_keyword_length(n)
+    return function(ctx)
+        return ctx.trigger.initial_kind == "manual" and 0 or n
+    end
+end
+
+--- A keymap rhs that opens the completion menu with only some providers.
+--- @param providers string[]|fun(): string[] Provider ids, or a function that gives them.
+--- @return fun()
+local function show(providers)
+    return function()
+        require("blink.cmp").show({
+            providers = type(providers) == "function" and providers() or providers,
+        })
+    end
+end
+
+--- Whether an 'omnifunc' value is the LSP omnifunc: the Lua function core sets,
+--- or the `v:lua` string some LSP configs still set.
+--- @param omnifunc string|function
+--- @return boolean
+local function is_lsp_omnifunc(omnifunc)
+    return omnifunc == vim.lsp.omnifunc or omnifunc == "v:lua.vim.lsp.omnifunc"
+end
+
+--- Insert-mode CTRL-X chords that open the completion menu, in place of native
+--- ins-completion (`:h ins-completion`).
+--- @type { [1]: string, [2]: fun(), [3]: string }[] lhs, rhs, description
+local request_modes = {
+    { "<C-x><C-k>", show { "dictionary_full" }, "Dictionary words" },
+    { "<C-x><C-t>", function() require("completion.thesaurus").request() end, "Thesaurus synonyms" },
+    { "<C-x><C-s>", show { "spell" }, "Spelling suggestions" },
+    { "<C-x>s", show { "spell" }, "Spelling suggestions" },
+    { "<C-x><C-f>", show { "path" }, "File names" },
+    { "<C-x><C-o>", show(function()
+        return { is_lsp_omnifunc(vim.bo.omnifunc) and "lsp" or "omni" }
+    end), "Omni completion" },
+    { "<C-x><C-n>", show { "buffer" }, "Buffer words" },
+    { "<C-x><C-p>", show { "buffer" }, "Buffer words" },
+    { "<C-x><C-/>", show { "snippets", "lsp_snippets" }, "Snippets" },
+}
 
 local keymap = {
     preset = 'none',
@@ -54,8 +116,9 @@ local keymap = {
     ['<C-e>'] = { 'hide' },
     ['<C-y>'] = { 'select_and_accept' },
     ['<C-space>'] = { 'show', 'select_and_accept', 'fallback' },
-    -- cancel = revert auto_insert and hide completion menu (but stay in insert mode)
-    ['<C-c>'] = { 'cancel', 'fallback' },
+    -- cancel = revert auto_insert and hide completion menu (but stay in insert mode);
+    -- after <C-x><C-t>, also put the word back.
+    ['<C-c>'] = { function(cmp) return require("completion.thesaurus").cancel(cmp) end, 'cancel', 'fallback' },
     ['<C-b>'] = { 'show_documentation', 'scroll_documentation_up', 'fallback' },
     ['<C-f>'] = { 'show_documentation', 'scroll_documentation_down', 'fallback' },
     -- no fallbacks, since that is just inserting . and ,
@@ -74,13 +137,6 @@ local keymap_cmdline = vim.tbl_extend('force', keymap, {
 
 return {
     {
-        'blink.compat',
-        lazy = true,
-        after = function()
-            require("blink.compat").setup { impersonate_nvim_cmp = true }
-        end,
-    },
-    {
         "lazydev.nvim",
         ft = "lua",
         after = function()
@@ -88,14 +144,9 @@ return {
                 library = {
                     { path = "nvim-treesitter-context", words = { "TSContext" } },
                     { path = "blink.cmp", words = { "blink.cmp" } },
-                    { path = "blink-cmp-dictionary", words = { "blink%-cmp%-dictionary" } },
                 },
             }
         end,
-    },
-    {
-        "blink-cmp-dictionary",
-        lazy = true,
     },
     {
         'blink.cmp',
@@ -106,72 +157,26 @@ return {
             map.n('<C-,>', function() require "blink.cmp".snippet_backward() end, "snippet_backward")
             map.n('<C-.>', function() require "blink.cmp".snippet_forward() end, "snippet_forward")
 
-            -- Complete only snippets, or if snippet is already active cycle choice node.
-            -- Also works when completion menu is visible.
-            -- Like pressing ? for choices.
+            -- Cycle the active choice node, like pressing ? for choices.
             map({ "i", "s", "n" }, "<C-/>", function()
                 local luasnip = require "luasnip"
-                if luasnip.choice_active() then
-                    luasnip.change_choice(1)
-                else
-                    local cmp = require 'blink.cmp'
-                    -- This will also change an active popup menu listing to only show snippets.
-                    -- Include LSP since LSP includes some snippets, then filter with transform_items to only get those.
-                    only_snippets = true
-                    vim.api.nvim_create_autocmd('User', {
-                        pattern = 'BlinkCmpHide',
-                        callback = function(event)
-                            only_snippets = false
-                        end,
-                        once = true,
-                    })
-                    cmp.show({ providers = { 'snippets', 'lsp', } })
-                end
-            end)
-            -- with shift to go backwards
+                if luasnip.choice_active() then luasnip.change_choice(1) end
+            end, { desc = "Next snippet choice" })
             map({ "i", "s", "n" }, "<C-S-/>", function()
                 local luasnip = require "luasnip"
-                if luasnip.choice_active() then
-                    luasnip.change_choice(-1)
-                end
-            end)
+                if luasnip.choice_active() then luasnip.change_choice(-1) end
+            end, { desc = "Previous snippet choice" })
 
-            -- Spell completion. We have the standard <C-x><C-s> and now <C-s> defaults to signature help.
-            map({ "i", "s", "n" }, "<C-S-s>", function()
-                local cmp = require 'blink.cmp'
-                -- This will also change an active popup menu listing to only show snippets
-                cmp.show({ providers = { 'dictionary' } })
-            end)
+            for _, mode in ipairs(request_modes) do
+                map.i(unpack(mode))
+            end
         end,
 
         after = function()
             -- Deps with lazy=true but no trigger: load inline
-            vim.cmd.packadd("blink.compat")
-            require("blink.compat").setup { impersonate_nvim_cmp = true }
-            vim.cmd.packadd("blink-cmp-dictionary")
-
-            -- cmp-zsh registers its nvim-cmp source in after/plugin, which
-            -- :packadd never sources (:h packadd — only plugin/, not
-            -- after/plugin/). Load it and register explicitly so blink.compat's
-            -- "zsh" provider resolves. zshrc=true sources the real rc (zsh -i)
-            -- so custom fpath completions are live, matching the shell.
-            vim.cmd.packadd("cmp-zsh")
-            -- cmp-zsh's built-in captures are either too bare (zsh -f, no custom
-            -- fpath completions) or too rich (full interactive zshrc, whose
-            -- antidote zle plugins + prompt leak escape sequences as bogus
-            -- items). Use a minimal env that has just our completion config.
-            vim.env.CMP_ZSH_SHARED =
-                vim.api.nvim_get_runtime_file("bin/cmp_capture_shared.zsh", false)[1]
-            require("cmp_zsh").capture_script_path =
-                vim.fn.stdpath("config") .. "/lua/completion/cmp_zsh_capture.zsh"
-            require("cmp").register_source("zsh", require("cmp_zsh").new())
-
-            -- Same story as cmp-zsh: registration lives in each plugin's
-            -- after/plugin, which :packadd never sources — do it explicitly.
-            vim.cmd.packadd("cmp-nerdfonts")
-            require("cmp").register_source("nerdfonts", require("cmp_nerdfonts"))
-            vim.cmd.packadd("cmp-nvim-lua")
-            require("cmp").register_source("nvim_lua", require("cmp_nvim_lua").new())
+            vim.cmd.packadd("blink-nerdfont.nvim")
+            -- blink requires every provider module, e.g. in :checkhealth, while setup() stays on ft=lua.
+            vim.cmd.packadd("lazydev.nvim")
 
             ---@module 'blink.cmp'
             ---@type blink.cmp.Config
@@ -187,25 +192,18 @@ return {
                 -- Default list of enabled providers defined so that you can extend it
                 -- elsewhere in your config, without redefining it, due to `opts_extend`
                 sources = {
-                    default = { "lsp", "omni", "path", "snippets", "buffer" },
+                    default = with_prose { "lsp", "omni", "path", "snippets", "buffer" },
                     per_filetype = {
-                        lua = { "snippets", "lazydev", "nvim_lua", "lsp", "path", "buffer", "nerdfonts", },
-                        sh = zsh_sources,
-                        zsh = zsh_sources,
-                        ["sh.zsh"] = zsh_sources,
-                        python = { "pymol_settings", "pymol_select", "lsp", "omni", "path", "snippets", "buffer" },
-                        julia = { "plotly", "lsp", "omni", "path", "snippets", "buffer" },
-                        kitty = { "kitty", "snippets", "buffer" },
+                        lua = with_prose { "snippets", "lazydev", "nvim_lua", "lsp", "path", "buffer", "nerdfonts", },
+                        sh = with_prose(zsh_sources),
+                        zsh = with_prose(zsh_sources),
+                        ["sh.zsh"] = with_prose(zsh_sources),
+                        python = with_prose { "pymol_settings", "pymol_select", "lsp", "omni", "path", "snippets", "buffer" },
+                        julia = with_prose { "plotly", "lsp", "omni", "path", "snippets", "buffer" },
+                        kitty = with_prose { "kitty", "snippets", "buffer" },
                         -- lacks LSP, hence the custom asciidoc provider
-                        asciidoc = { "asciidoc", "lsp", "omni", "snippets", "buffer", "dictionary" },
-                        tex = {
-                            "lsp",
-                            "omni",
-                            "path",
-                            "snippets",
-                            "buffer",
-                            "dictionary",
-                        },
+                        asciidoc = with_prose { "asciidoc", "lsp", "omni", "snippets", "buffer" },
+                        tex = with_prose { "lsp", "omni", "path", "snippets", "buffer" },
                     },
                     -- don't lower snippet scores since we use so many custom ones
                     transform_items = function(_, items) return items end,
@@ -214,23 +212,28 @@ return {
                             -- Buffer is fallback of LSP by default.
                             -- Change this so we don't have to wait for zero LSP results before getting buffer.
                             fallbacks = {},
+                        },
+                        -- blink's default compares with the `v:lua` string only.
+                        omni = { enabled = function() return not is_lsp_omnifunc(vim.bo.omnifunc) end },
+                        -- The snippets of the LSP servers, for <C-x><C-/>.
+                        lsp_snippets = {
+                            name = "LSP",
+                            module = "blink.cmp.sources.lsp",
+                            fallbacks = {},
                             transform_items = function(_, items)
-                                if only_snippets then
-                                    return vim.tbl_filter(function(item)
-                                        return item.kind == require('blink.cmp.types').CompletionItemKind.Snippet
-                                    end, items)
-                                end
-                                return items
-                            end
+                                local Snippet = require('blink.cmp.types').CompletionItemKind.Snippet
+                                return vim.tbl_filter(function(item) return item.kind == Snippet end, items)
+                            end,
                         },
                         path = {
                             -- When a path is relevant to complete, it usually should.
-                            score_offset = 4,
-                            opts = {
-                                get_cwd = function(context)
-                                    return require("utils.paths").buf_dir(context.bufnr)
-                                end,
-                            },
+                            -- Not the root directory alone: a lone `/` also starts
+                            -- operators, comments, regexes and commands.
+                            score_offset = function(ctx)
+                                local cp = require "completion.path"
+                                return cp.expanded_dirname(cp.opts, ctx) == "/" and -2 or 10
+                            end,
+                            opts = require("completion.path").opts,
                         },
                         snippets = {
                             -- from default -3. Make sure path is stil higher.
@@ -244,28 +247,20 @@ return {
                         },
                         nvim_lua = {
                             name = "nvim_lua",
-                            module = 'blink.compat.source',
+                            module = "completion.nvim_lua",
                         },
                         zsh = {
                             name = "zsh",
-                            module = 'blink.compat.source',
-                            -- compsys emits items in an arbitrary order and sets
-                            -- no sortText, and blink scores every prefix match
-                            -- equally -- so the base command (`cargo`, `run`)
-                            -- gets buried behind longer siblings
-                            -- (`cargo-install-update`, `run-clang-tidy`). Rank
-                            -- shortest-first, then alphabetically, so the obvious
-                            -- completion leads.
-                            transform_items = function(_, items)
-                                for _, item in ipairs(items) do
-                                    item.sortText = ("%03d%s"):format(#item.label, item.label)
-                                end
-                                return items
+                            module = "completion.zsh.blink_zsh",
+                            -- path owns every word it can list.
+                            should_show_items = function(ctx)
+                                local cp = require "completion.path"
+                                return cp.expanded_dirname(cp.opts, ctx) == nil
                             end,
                         },
                         nerdfonts = {
                             name = "nerdfonts",
-                            module = 'blink.compat.source',
+                            module = "blink-nerdfont",
                         },
                         pymol_settings = {
                             name = "pymol_settings",
@@ -294,34 +289,49 @@ return {
                             name = "asciidoc",
                             module = "completion.asciidoc.blink_asciidoc",
                         },
-                        -- too slow, use the dictionary plugin instead, it's amazing.
                         spell = {
                             name = "spell",
                             module = "completion.spell",
-                            async = true,
-                            max_items = 10,
-                            min_keyword_length = 2,
-                            -- timeout_ms = 500,
+                            min_keyword_length = min_keyword_length(2),
                         },
+                        thesaurus = {
+                            name = "thesaurus",
+                            module = "completion.thesaurus",
+                        },
+                        -- Prose words, added to the source list when the cursor is in prose.
                         dictionary = {
-                            module = 'blink-cmp-dictionary',
-                            name = 'Dict',
+                            name = "Dict",
+                            module = "completion.dictionary",
                             score_offset = -100,
                             max_items = 10,
-                            min_keyword_length = 3,
-                            --- @module 'blink-cmp-dictionary'
-                            --- @type blink-cmp-dictionary.Options
+                            min_keyword_length = min_keyword_length(3),
                             opts = {
-                                dictionary_files = {
+                                files = {
                                     vim.fn.stdpath("config") .. "/spell/en.dic",
                                     vim.fn.stdpath("config") .. "/spell/custom.utf8.add",
-                                }
-                            }
+                                },
+                            },
+                        },
+                        -- Also the WordNet lemmas, for <C-x><C-k>.
+                        dictionary_full = {
+                            name = "Dict",
+                            module = "completion.dictionary",
+                            min_keyword_length = min_keyword_length(3),
+                            opts = {
+                                files = {
+                                    vim.fn.stdpath("config") .. "/spell/en.dic",
+                                    vim.fn.stdpath("config") .. "/spell/custom.utf8.add",
+                                    vim.fn.stdpath("config") .. "/spell/wordnet.txt",
+                                },
+                            },
                         },
                         buffer = {
                             score_offset = -10,
-                            -- keep case of first char
+                            opts = { get_bufnrs = ngram.get_bufnrs },
+                            -- boost the words that follow the context words,
+                            -- then keep the case of the first character of the keyword
                             transform_items = function(a, items)
+                                items = ngram.transform_items(a, items)
                                 local keyword = a.get_keyword()
                                 local correct, case
                                 if keyword:match('^%l') then
@@ -345,22 +355,6 @@ return {
                                 return vim.list.unique(items, function(item) return item.insertText end)
                             end
                         },
-                        -- not currently working
-                        plugins = {
-                            name = "plugins",
-                            module = 'blink.compat.source',
-                            opts = { files = { "nvim/lua/plugins/" } },
-                        },
-                        -- not currently working
-                        treesitter = {
-                            name = "treesitter",
-                            module = 'blink.compat.source',
-                        },
-                        -- not currently working
-                        vimtex = {
-                            name = "vimtex",
-                            module = 'blink.compat.source',
-                        },
                         -- emoji = {
                         --     module = "blink-emoji",
                         --     name = "Emoji",
@@ -374,7 +368,11 @@ return {
                         selection = {
                             preselect = false,
                             auto_insert = function(ctx)
-                                return ctx.mode ~= 'cmdline' and vim.bo.buftype ~= "prompt"
+                                if ctx.mode == 'cmdline' or vim.bo.buftype == "prompt" then return false end
+                                -- nvim 0.13 multicursor: each preview after the first is added at the other
+                                -- cursors instead of replacing the last (Lua/API edits mirror as residual text).
+                                local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+                                return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) == 0
                             end,
                         },
                     },
@@ -423,8 +421,14 @@ return {
                             components = {
                                 source_icon = {
                                     ellipsis = false,
+                                    -- icons of all sources of a merged row (completion.merge)
                                     text = function(ctx)
-                                        return source_icon[ctx.source_id] or " "
+                                        local icons = {}
+                                        for _, member in ipairs(ctx.item.merged or { ctx.item }) do
+                                            local icon = source_icon[member.source_id] or " "
+                                            if not vim.list_contains(icons, icon) then icons[#icons + 1] = icon end
+                                        end
+                                        return table.concat(icons)
                                     end,
                                     highlight = 'BlinkCmpSource',
                                 },
@@ -525,6 +529,29 @@ return {
             }
 
             require('blink.cmp').setup(opts)
+            require('completion.merge').setup()
+
+            -- agentic.nvim sends its slash commands some time after the input
+            -- buffer opens. Query the sources again so the open menu (or the
+            -- empty list of e.g. `/sk`) gets them, unless an item is selected.
+            -- `providers` makes a new context id, which the LSP cache keys on.
+            vim.api.nvim_create_autocmd("User", {
+                pattern = "AgenticSlashCommandsChanged",
+                callback = function(ev)
+                    local trigger = require('blink.cmp.completion.trigger')
+                    if ev.data.buf ~= vim.api.nvim_get_current_buf()
+                        or trigger.context == nil
+                        or require('blink.cmp.completion.list').is_explicitly_selected
+                    then
+                        return
+                    end
+                    trigger.show({
+                        force = true,
+                        providers = trigger.context.providers,
+                        trigger_kind = 'keyword',
+                    })
+                end,
+            })
 
             -- Override two hardcoded defaults blink doesn't expose as config:
             -- 1. zindex: docs and menu both default to 1001 (blink.cmp.lib.window),
@@ -544,7 +571,9 @@ return {
                 end
             end
 
-            -- Patch path source: show hidden files when cursor is right after a
+            -- Patch path source: resolve the directory with $(git root) and
+            -- $NAME expanded (completion.path). Also show hidden files when
+            -- cursor is right after a
             -- '.' with no keyword chars after (e.g. "~/nvim/.|"). Upstream's
             -- include_hidden check only fires when length > 0 OR the dot is at
             -- start_col (cursor before a dot), missing the explicit-dot case.
@@ -552,7 +581,7 @@ return {
             local path_lib = require('blink.cmp.sources.path.lib')
             function path_module:get_completions(context, callback)
                 callback = vim.schedule_wrap(callback)
-                local dirname = path_lib.dirname(self.opts, context)
+                local dirname = require("completion.path").expanded_dirname(self.opts, context)
                 if not dirname then
                     return callback({
                         is_incomplete_forward = false,

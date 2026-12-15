@@ -50,6 +50,71 @@ function M.insert_around(s, literal, before, after)
     return (s:gsub(vim.pesc(literal), function(match) return before .. match .. after end))
 end
 
+---Key/value separators, longest first, so `:=` wins over `:`.
+local PAIR_SEPARATORS = { ":=", "?=", "+=", "=", ":" }
+---Operators that contain a separator character but separate no pair.
+local NON_SEPARATORS = { "==", "!=", "<=", ">=", "=>", "::", "://" }
+---Lua patterns of quoted and bracketed text, inside which no separator is
+---looked for. Same as the default `exclude_regions` of `MiniAi.gen_spec.argument`.
+local PAIR_EXCLUDED_REGIONS = { '%b""', "%b''", "%b()", "%b[]", "%b{}" }
+
+---Whether byte `i` of `s` is part of an occurrence of `literal`.
+---@param s string
+---@param i integer 1-indexed
+---@param literal string
+---@return boolean
+local function in_literal(s, i, literal)
+    for start = math.max(i - #literal + 1, 1), i do
+        if s:sub(start, start + #literal - 1) == literal then return true end
+    end
+    return false
+end
+
+---Key and value of a `key = value` or `key: value` text. The separator is
+---the first of `:=`, `?=`, `+=`, `=` or `:` outside quotes and brackets that
+---is not part of `==`, `!=`, `<=`, `>=`, `=>`, `::` or `://`. The key is the
+---run of non-whitespace before it, so `export X=1` has key `X`. The value is
+---the text after it without surrounding whitespace.
+---@param text string
+---@return { key: [integer, integer], value: [integer, integer] }|nil pair first and last byte of key and value, 1-indexed; nil without a separator, key or value
+function M.split_pair(text)
+    local excluded = {}
+    for _, pattern in ipairs(PAIR_EXCLUDED_REGIONS) do
+        for from, to in text:gmatch("()" .. pattern .. "()") do
+            for i = from, to - 1 do excluded[i] = true end
+        end
+    end
+    for i = 1, #text do
+        local separator = not excluded[i] and vim.iter(PAIR_SEPARATORS):find(function(sep)
+            return text:sub(i, i + #sep - 1) == sep
+                and not vim.iter(NON_SEPARATORS):any(function(op) return in_literal(text, i, op) end)
+        end)
+        if separator then
+            local key_to = text:sub(1, i - 1):match "()%s*$" - 1
+            local key_from = text:sub(1, key_to):match "()%S*$"
+            local value_from = text:match("^%s*()", i + #separator)
+            local value_to = text:match "()%s*$" - 1
+            if key_from > key_to or value_from > value_to then return nil end
+            return { key = { key_from, key_to }, value = { value_from, value_to } }
+        end
+    end
+end
+
+---Value of the upvalue `name` of `fn`, i.e. an outer local variable that `fn` references.
+---Raises an error if `fn` has no such upvalue.
+---@param fn function
+---@param name string
+---@return unknown value
+function M.upvalue(fn, name)
+    local i = 1
+    while true do
+        local upname, value = debug.getupvalue(fn, i)
+        if upname == nil then error(("function captures no upvalue named %q"):format(name)) end
+        if upname == name then return value end
+        i = i + 1
+    end
+end
+
 ---Repeat calls to a given function as many times as the vim count value (default once).
 ---Optionally pass arguments.
 ---@param fn function
@@ -329,19 +394,53 @@ function M.is_comment_line(line, leader)
     return leader ~= "" and line:match("^%s*" .. vim.pesc(leader)) ~= nil
 end
 
+---The comment delimiters in a 'comments' value (`:h format-comments`): a left
+---and right delimiter for each three-piece comment, and a left delimiter for
+---each other part. Middle parts are skipped, and so are parts with the `f` flag,
+---e.g. `fb:-` for bullet lists.
+---@param comments string e.g. "s1:/*,mb:*,ex:*/,://"
+---@return { left: string, right: string|nil }[] delimiters
+function M.comment_delimiters(comments)
+    local delimiters = {}
+    local start
+    for _, part in ipairs(vim.split((comments:gsub("\\,", "\0")), ",", { trimempty = true })) do
+        local flags, text = part:match "^([^:]*):(.*)$"
+        text = text:gsub("%z", ",")
+        if flags:find "s" then
+            start = text
+        elseif flags:find "e" then
+            delimiters[#delimiters + 1] = { left = start, right = text }
+        elseif not flags:find "[mf]" then
+            delimiters[#delimiters + 1] = { left = text }
+        end
+    end
+    return delimiters
+end
+
+---The comment delimiters in a 'commentstring' value: the text before and after
+---`%s`, trimmed.
+---@param commentstring string e.g. "/* %s */"
+---@return { left: string, right: string|nil } delimiter left is "" and right nil when there is no such text
+function M.commentstring_delimiter(commentstring)
+    local left, right = commentstring:match "^(.-)%%s(.*)$"
+    right = vim.trim(right or "")
+    return { left = vim.trim(left or ""), right = right ~= "" and right or nil }
+end
+
 ---@type table<integer, string>
 local comment_leaders = {}
 
----What a comment opens with in buffer `buf`: the part of 'commentstring' before
----`%s`, trimmed. "" when it has none. Cached per buffer, because reading an
----option costs about 10 µs and this is read per node by query predicates.
+---What a comment opens with in buffer `buf`: the left delimiter of its
+---'commentstring' (`commentstring_delimiter`). Cached per buffer, because
+---reading an option costs about 10 µs and this is read per node by query
+---predicates.
 ---@param buf integer 0 for the current buffer
 ---@return string leader
 function M.comment_leader(buf)
     if buf == 0 then buf = vim.api.nvim_get_current_buf() end
     local leader = comment_leaders[buf]
     if not leader then
-        leader = vim.trim(vim.bo[buf].commentstring:match("^(.-)%%s") or "")
+        leader = M.commentstring_delimiter(vim.bo[buf].commentstring).left
         comment_leaders[buf] = leader
     end
     return leader

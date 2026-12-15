@@ -109,8 +109,8 @@ describe("pkg_config.include_dir_index", function()
     --- @return table<string, string[]>[] indexes one per call
     local function indexes_now(n_calls)
         local tasks = {}
-        for i = 1, n_calls do tasks[i] = require("vim._async").run(include_dir_index) end
-        return vim.tbl_map(function(task) return task:wait() end, tasks)
+        for i = 1, n_calls do tasks[i] = vim.async.run(include_dir_index) end
+        return vim.tbl_map(function(task) return task:wait(60000) end, tasks)
     end
 
     it("builds once for concurrent calls, and gives glib its own dirs only", function()

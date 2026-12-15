@@ -6,6 +6,7 @@ vim.filetype.add {
         crd = "asciidoc.chordpro",
         cypher = "cypher", cyp = "cypher", cql = "cypher",
         mlr = "miller",
+        wesl = "wesl",
         -- Chemical line notation. A `.smarts` file is not written in SMILES, so
         -- the dialect is recorded in the filetype; both share one parser.
         -- `.smi` otherwise resolves to the built-in `mib`.
@@ -20,6 +21,7 @@ vim.filetype.add {
         ipynb = "python",
         gitconfig = "gitconfig",
         ndjson = "jsonl", -- jsonl is native. ndjson is the same format.
+        cyjs = "json", -- cytoscape
         mrv = "xml", -- Marvin Document. ChemAxon Markup Language.
     },
     filename = {

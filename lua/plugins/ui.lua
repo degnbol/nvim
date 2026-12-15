@@ -36,6 +36,15 @@ return {
                 progress = true,
                 editpaste = true,
                 closepager = true,
+                history = {
+                    -- HISTFILE set in config/zsh/zshrc.zsh, not exported
+                    zsh = {
+                        path = function()
+                            local state = os.getenv("XDG_STATE_HOME") or vim.fn.expand("~/.local/state")
+                            return vim.fs.joinpath(state, "zsh", "history")
+                        end,
+                    },
+                },
             }
         end,
     },
@@ -158,7 +167,7 @@ return {
                     buftypes = { 'quickfix' },
                     wintypes = {},
                     unlisted_buffers = false,
-                    filetypes = { 'AgenticFiles', 'AgenticTodos', 'AgenticActivity', 'DiffviewFiles' },
+                    filetypes = { 'DiffviewFiles' },
                 },
                 window = {
                     padding = 0,
@@ -177,13 +186,12 @@ return {
                     -- zindex = 100,
                 },
                 render = function(props)
-                    local ft = vim.bo[props.buf].filetype
-                    -- The main input has its own place in the widget; a
-                    -- subagent's message input does not.
-                    if ft == 'AgenticInput' and vim.b[props.buf].agentic_window ~= 'message' then
+                    local agentic_panel = vim.b[props.buf].agentic_window
+                    -- The input has its own place in the widget.
+                    if agentic_panel == 'input' then
                         return nil
                     end
-                    if ft == 'AgenticChat' or ft == 'AgenticInput' then
+                    if agentic_panel then
                         -- The header parts are owned by agentic.nvim;
                         -- surface what it publishes rather than rebuild it here.
                         local deco = require('agentic.ui.window_decoration')

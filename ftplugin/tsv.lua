@@ -8,6 +8,9 @@ local util = require "utils/init"
 local map = require "utils/keymap"
 local hi = require "utils/highlights"
 
+require("tsv_highlight").attach(0)
+vim.b.undo_ftplugin = "lua require('tsv_highlight').detach(0)"
+
 -- # For agents
 -- The TSV ftplugin's column hiding (`zc`/`zo`/`za`) works by actually removing text from the buffer and storing it in `vim.b`. The `modified` flag is preserved so hiding doesn't mark clean buffers as dirty.
 --
@@ -86,7 +89,7 @@ local function updateWidths()
     for i, width in ipairs(widths) do
         vartabstop[i] = width + 2
     end
-    vim.opt_local.vartabstop = vartabstop
+    vim.bo.vartabstop = table.concat(vartabstop, ",")
 end
 
 --- Not adding hidden text lengths.
@@ -154,7 +157,7 @@ local function updateVartabstop()
             table.insert(vartabstop, width + 2)
         end
     end
-    vim.opt_local.vartabstop = vartabstop
+    vim.bo.vartabstop = table.concat(vartabstop, ",")
 end
 
 

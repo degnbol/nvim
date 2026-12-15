@@ -22,7 +22,11 @@ local function in_comment()
 end
 
 local function in_set()
-    local node = vim.treesitter.get_node()
+    -- When a trigger character is typed, the parse tree does not include it
+    -- yet, so the `(` of `cmd.set(` is missing. Reparse the cursor row first.
+    local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+    ts.get_parser(0):parse({ row, row + 1 })
+    local node = ts.get_node()
     if node == nil or node:type() ~= "argument_list" then return false end
     local parent = node:parent()
     if parent == nil then return false end
@@ -81,6 +85,12 @@ function M:_load_async()
     async.task.new(function(resolve, reject)
         resolve(self:_load())
     end)
+end
+
+-- Show the setting names right after `set(` and `,`, before a letter is
+-- typed. get_completions gives items only inside the arguments of `set`.
+function M:get_trigger_characters()
+    return { '(', ',' }
 end
 
 -- Get completions based on the current word prefix and cached items

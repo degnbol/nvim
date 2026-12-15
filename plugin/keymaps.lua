@@ -11,22 +11,28 @@ require "keymaps/surround"
 require "keymaps/blockim"
 require "keymaps/comments"
 
-local hscroll = require("utils/hscroll").hscroll
+local scroll = require "utils/scroll"
+local hscroll = scroll.hscroll
+-- Not Operator-pending: a scroll is too imprecise to be a motion, and the
+-- native wheel keys cancel the operator.
+local modes = { 'n', 'v', 'i' }
 
 for _, i in ipairs({ "", "2-", "3-", "4-" }) do
+    map.n('<' .. i .. 'ScrollWheelUp>', scroll.vscroll("k"))
+    map.n('<' .. i .. 'ScrollWheelDown>', scroll.vscroll("j"))
     for _, d in ipairs({ "Left", "Right" }) do
         local rhs = hscroll(d == "Left" and "h" or "l")
         local k = i .. "ScrollWheel" .. d
-        map({ 'n', 'v', 'o', 'i' }, '<' .. k .. '>', rhs)
-        map({ 'n', 'v', 'o', 'i' }, '<S-' .. k .. '>', rhs)
+        map(modes, '<' .. k .. '>', rhs)
+        map(modes, '<S-' .. k .. '>', rhs)
     end
     for _, d in ipairs({ "Up", "Down" }) do
         local k = i .. "ScrollWheel" .. d
         -- Shift+vertical scroll = horizontal scroll; multi-click variants just pass through
         if i == "" then
-            map({ 'n', 'v', 'o', 'i' }, '<S-' .. k .. '>', hscroll(d == "Up" and "h" or "l"))
+            map(modes, '<S-' .. k .. '>', hscroll(d == "Up" and "h" or "l"))
         else
-            map({ 'n', 'v', 'o', 'i' }, '<S-' .. k .. '>', '<' .. k .. '>', { remap = true })
+            map(modes, '<S-' .. k .. '>', '<' .. k .. '>', { remap = true })
         end
     end
 end
@@ -162,7 +168,7 @@ local function spell_correct_closest()
     end
     return [[<c-g>u<Esc>[s1z=ea<c-g>u]]
 end
--- using <C-s> for spell suggestion completion, see blink.cmp config
+-- Spelling suggestions in the completion menu: <C-x><C-s> (blink.cmp config).
 map.i('<C-S-s>', spell_correct_closest, "Spell correct closest", { expr = true })
 map.n('<C-S-s>', [=[:set spell<CR>[s1z=e]=], "Spell correct closest")
 
@@ -236,6 +242,16 @@ map.i("<S-up>", "<C-o>^")
 map.i("<S-down>", "<C-o>$")
 
 map.i("<C-l>", "<right>", "Right")
+
+-- Not in Visual mode, where `r` replaces the selection.
+map.o("r", function()
+    local start = vim.fn.line "."
+    vim.cmd.normal { "V}", bang = true }
+    local finish = vim.fn.line "."
+    if finish > start and util.get_line(finish - 1) == "" then
+        vim.cmd.normal { "k", bang = true }
+    end
+end, "Rest of paragraph")
 
 -- Mac bindings.
 map.c('<A-left>', "<s-left>", "move back one word")
@@ -407,6 +423,7 @@ map.desc('n', 'gri', "Implementations")
 -- grn (rename) is handled by live-rename.nvim's lz.n keys spec.
 map.desc('n', 'grt', "Type definitions")
 map.n('grd', lsp.definition, "Definition")
+map.n('<C-w>grd', function() lsp.definition(true) end, "Definition in new tab")
 
 map.i('<C-s>', function()
     -- TODO: modify float to remove empty lines at top and bottom.

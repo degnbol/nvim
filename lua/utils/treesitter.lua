@@ -16,6 +16,154 @@ function M.read_query(lang, query_name)
     return table.concat(sources, '\n')
 end
 
+---The deepest language tree containing a position, injected ones included.
+---@param buf integer
+---@param pos [integer, integer] (row, col), 0-indexed
+---@return vim.treesitter.LanguageTree|nil lang_tree nil when the buffer has no parser
+function M.lang_tree_at(buf, pos)
+    local parser = vim.treesitter.get_parser(buf, nil, { error = false })
+    return parser and parser:language_for_range { pos[1], pos[2], pos[1], pos[2] }
+end
+
+---The byte after a node in its source: "\n" at the end of a line that is not
+---the last, "" at the end of the source.
+---@param node TSNode
+---@param source integer|string buffer or string
+---@return string
+function M.byte_after(node, source)
+    local row, col, byte = node:end_()
+    if type(source) == "string" then return source:sub(byte + 1, byte + 1) end
+    local lines = vim.api.nvim_buf_get_lines(source, row, row + 2, false)
+    local char = (lines[1] or ""):sub(col + 1, col + 1)
+    return (char == "" and lines[2]) and "\n" or char
+end
+
+---Matches of the `textobjects` query of one language tree that intersect a
+---range of rows, each as the ranges
+---of its captures among `captures`, with directives such as `#offset!`
+---applied. A capture of several nodes spans the first to the last. Trees of
+---other languages, parent or injected, are not searched.
+---@param lang_tree vim.treesitter.LanguageTree of a buffer
+---@param captures string[] capture names without `@`, e.g. "comment.outer"
+---@param start integer first row, 0-indexed
+---@param stop integer row after the last, 0-indexed
+---@return table<string, Range4>[] matches ranges by capture name, 0-indexed, end exclusive; a match without any of `captures` is left out
+function M.capture_matches(lang_tree, captures, start, stop)
+    local query = vim.treesitter.query.get(lang_tree:lang(), "textobjects")
+    if not query then return {} end
+    local buf = lang_tree:source() --[[@as integer]]
+    local matches = {}
+    for _, tree in ipairs(lang_tree:trees()) do
+        for _, match, metadata in query:iter_matches(tree:root(), buf, start, stop) do
+            local ranges = {}
+            for id, nodes in pairs(match) do
+                if vim.list_contains(captures, query.captures[id]) then
+                    local first = vim.treesitter.get_range(nodes[1], buf, metadata[id])
+                    local last = vim.treesitter.get_range(nodes[#nodes], buf, metadata[id])
+                    ranges[query.captures[id]] = { first[1], first[2], last[4], last[5] }
+                end
+            end
+            if next(ranges) then matches[#matches + 1] = ranges end
+        end
+    end
+    return matches
+end
+
+---Whether range `outer` contains range `inner`. An empty `inner` (a point)
+---is contained when it is at or after the start of `outer` and before its end.
+---@param outer Range4 0-indexed, end exclusive
+---@param inner Range4 0-indexed, end exclusive
+---@return boolean
+function M.contains(outer, inner)
+    local starts_inside = not util.before(inner[1], inner[2], outer[1], outer[2])
+    if inner[1] == inner[3] and inner[2] == inner[4] then
+        return starts_inside and util.before(inner[1], inner[2], outer[3], outer[4])
+    end
+    return starts_inside and not util.before(outer[3], outer[4], inner[3], inner[4])
+end
+
+---The `n`-th smallest of the ranges that contain a reference range. Equal
+---ranges count once. The containing ranges are assumed nested, as the ranges
+---of tree-sitter nodes are.
+---@param ranges Range4[] 0-indexed, end exclusive
+---@param reference Range4 0-indexed, end exclusive; empty for a point
+---@param n integer 1 for the smallest
+---@return integer|nil index into `ranges`; nil when fewer than `n` distinct ranges contain `reference`
+function M.nth_enclosing(ranges, reference, n)
+    local enclosing = vim.tbl_filter(function(i) return M.contains(ranges[i], reference) end,
+        vim.tbl_keys(ranges))
+    table.sort(enclosing, function(i, j)
+        local a, b = ranges[i], ranges[j]
+        if a[1] ~= b[1] or a[2] ~= b[2] then return util.before(b[1], b[2], a[1], a[2]) end
+        return util.before(a[3], a[4], b[3], b[4])
+    end)
+    local distinct = {}
+    for _, i in ipairs(enclosing) do
+        if not vim.deep_equal(ranges[i], ranges[distinct[#distinct]]) then distinct[#distinct + 1] = i end
+    end
+    return distinct[n]
+end
+
+---@type table<string, true>|nil
+local filetype_set
+
+---The filetypes with a syntax, indent or ftplugin file on 'runtimepath'.
+---Cached, as listing them takes about 6 ms, until 'runtimepath' changes.
+---@return table<string, true> filetypes
+local function existing_filetypes()
+    if not filetype_set then
+        filetype_set = {}
+        for _, ft in ipairs(vim.fn.getcompletion("", "filetype")) do filetype_set[ft] = true end
+    end
+    return filetype_set
+end
+vim.api.nvim_create_autocmd("OptionSet", {
+    pattern = "runtimepath",
+    group = vim.api.nvim_create_augroup("utils.treesitter.filetypes", {}),
+    callback = function() filetype_set = nil end,
+})
+
+---The value of a string buffer option at a position, for the language there.
+---This is the `vim.filetype.get_option` value for the filetype of the deepest
+---language tree at the position whose language maps to an existing filetype
+---(one with a syntax, indent or ftplugin file), e.g. `tex` for `latex`.
+---Languages without such a filetype, e.g. `luadoc`, are skipped. When no
+---language tree qualifies, it is the buffer's value.
+---@param buf integer
+---@param pos [integer, integer] (row, col), 0-indexed
+---@param name string option name, e.g. "comments"
+---@return string value
+function M.option_at(buf, pos, name)
+    local lang_tree = M.lang_tree_at(buf, pos)
+    while lang_tree do
+        for _, ft in ipairs(vim.treesitter.language.get_filetypes(lang_tree:lang())) do
+            if existing_filetypes()[ft] then
+                return vim.filetype.get_option(ft, name) --[[@as string]]
+            end
+        end
+        lang_tree = lang_tree:parent()
+    end
+    return vim.bo[buf][name]
+end
+
+---The 'commentstring' at a position: the `bo.commentstring` metadata of the
+---narrowest capture at the position that has it, else `option_at`. Unlike
+---`gc` (`get_commentstring` in `$VIMRUNTIME/lua/vim/_comment.lua`), a
+---language without a filetype does not give the global value.
+---@param buf integer
+---@param pos [integer, integer] (row, col), 0-indexed
+---@return string commentstring
+function M.commentstring_at(buf, pos)
+    local captures = vim.treesitter.get_captures(buf, pos)
+    for i = #captures, 1, -1 do
+        local id, metadata = captures[i].id, captures[i].metadata
+        local commentstring = metadata["bo.commentstring"]
+            or metadata[id] and metadata[id]["bo.commentstring"]
+        if commentstring then return commentstring end
+    end
+    return M.option_at(buf, pos, "commentstring")
+end
+
 ---Climb from `start` (default: node under the cursor) to the nearest ancestor
 ---satisfying `match`. `match` is either a node-type string, or a predicate
 ---returning a truthy value; the returned value is that predicate's result (a
@@ -297,24 +445,6 @@ function M.command_is(match, _, source, pred)
         end
     end
     return false
-end
-
----Query predicate `(#comment-line? @cap)` — true when the line @cap starts on
----is a line comment by the buffer's 'commentstring' (`util.comment_leader`).
----Always false for a string source, which has no 'commentstring'.
----@param match table<integer, TSNode[]>
----@param _ integer pattern index (unused)
----@param source integer|string buffer or string
----@param pred any[]
----@return boolean
-function M.comment_line(match, _, source, pred)
-    if type(source) ~= "number" then return false end
-    local node = (match[pred[2]] or {})[1]
-    if not node then return false end
-    local lnum = node:start()
-    return util.is_comment_line(
-        vim.api.nvim_buf_get_lines(source, lnum, lnum + 1, true)[1],
-        util.comment_leader(source))
 end
 
 ---Query predicate `(#arg-after? @cap @cmd N)` — true when @cap is at least the

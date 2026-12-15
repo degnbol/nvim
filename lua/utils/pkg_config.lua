@@ -1,6 +1,5 @@
 local async = require "utils/async"
 local util = require "utils/init"
-local vim_async = require "vim._async"
 
 local M = {}
 
@@ -66,21 +65,24 @@ local function build_index()
     local packages, stderr = words({ "pkg-config", "--list-package-names" })
     if not packages then return {}, { stderr } end
     local index, failures = {}, {}
-    local jobs = vim.tbl_map(function(package)
-        return function()
-            -- Stays set if the job raises: vim._async.join drops errors of its jobs.
-            failures[package] = package .. ": did not run"
-            local flags, err = words({ "pkg-config", "--maximum-traverse-depth=1", "--cflags-only-I", package })
-            if flags then
-                failures[package] = nil
-                index[package] = vim.tbl_map(function(flag) return (flag:gsub("^%-I", "")) end, flags)
+    local limit = vim.async.semaphore(max_processes)
+    local tasks = vim.tbl_map(function(package)
+        return vim.async.run(function()
+            -- An unhandled error in a child task fails its parent, which closes the other children.
+            local ok, flags_or_err, stderr = pcall(limit.with, limit, function()
+                return words({ "pkg-config", "--maximum-traverse-depth=1", "--cflags-only-I", package })
+            end)
+            if not ok then
+                table.insert(failures, package .. ": " .. tostring(flags_or_err))
+            elseif not flags_or_err then
+                table.insert(failures, package .. ": " .. stderr)
             else
-                failures[package] = package .. ": " .. err
+                index[package] = vim.tbl_map(function(flag) return (flag:gsub("^%-I", "")) end, flags_or_err)
             end
-        end
+        end)
     end, packages)
-    vim_async.join(max_processes, jobs)
-    return index, vim.tbl_values(failures)
+    for _, task in ipairs(tasks) do vim.async.await(task) end
+    return index, failures
 end
 
 --- @return string path
@@ -104,7 +106,7 @@ local function load_index(key)
         vim.notify("pkg-config failed, index not cached:\n" .. table.concat(failures, "\n"), vim.log.levels.WARN)
         return index
     end
-    vim.fn.mkdir(vim.fn.stdpath("cache"), "p")
+    vim.fs.mkdir(vim.fn.stdpath("cache"), { parents = true })
     local out, err = io.open(index_cache_path(), "w")
     if not out then
         vim.notify("pkg-config index not cached: " .. err, vim.log.levels.WARN)

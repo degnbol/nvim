@@ -1,5 +1,5 @@
--- Helpers for async functions run by vim._async.run.
-local async = require "vim._async"
+-- Helpers for async functions run by vim.async.run.
+local async = vim.async
 
 local M = {}
 
@@ -20,23 +20,18 @@ end
 --- @param fn async fun(key: string): any
 --- @return async fun(key: string): any
 function M.shared(fn)
-    --- @type table<string, fun(ok: boolean, result: any)[]>
-    local waiting = {}
+    --- @type table<string, vim.async.Task>
+    local running = {}
     return function(key)
-        local ok, result
-        if waiting[key] then
-            ok, result = async.await(1, function(resume) table.insert(waiting[key], resume) end)
-        else
-            waiting[key] = {}
-            ok, result = pcall(fn, key)
-            local waiters = waiting[key]
-            waiting[key] = nil
-            for _, resume in ipairs(waiters) do
-                vim.schedule(function() resume(ok, result) end)
-            end
+        local task = running[key]
+        if not task then
+            -- Detached: the run belongs to no caller, so closing one caller does not end it.
+            task = async.run(fn, key):detach()
+            running[key] = task
+            -- Runs at once if the run already finished.
+            task:on_complete(function() running[key] = nil end)
         end
-        if not ok then error(result, 0) end
-        return result
+        return async.await(task)
     end
 end
 
