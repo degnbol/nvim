@@ -21,7 +21,6 @@ if vim.fn.executable("npm") == 1 and vim.fn.executable("cargo") == 1 then
 		"lua_ls",
 		-- "vimls",
 		"rust_analyzer",
-		-- "ts_ls", -- javascript. MasonInstall typescript-language-server
 		"sqlls",
 		-- "latexindent",
 		-- "matlab_ls",
@@ -150,6 +149,11 @@ return {
 
 			-- JSON with schemas - see after/lsp/jsonls.lua
 			vim.lsp.enable("jsonls")
+
+			-- JS/TS: TypeScript 7's own server (`tsc --lsp`), from node_modules/.bin or the
+			-- global `npm install -g typescript`. A project on TypeScript < 7 needs ts_ls
+			-- instead (`MasonInstall typescript-language-server`): TS 7 ships no tsserver.js.
+			vim.lsp.enable("tsc")
 
 			-- Manual efforts. Install julia LSP as described on
 			-- https://github.com/neovim/nvim-lspconfig/blob/master/lsp/julials.lua
