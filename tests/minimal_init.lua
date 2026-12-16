@@ -1,6 +1,15 @@
 -- Minimal init for plenary tests.
--- Add the lua path so utils modules can be found.
-vim.opt.runtimepath:append(vim.fn.getcwd())
+-- The checkout in the cwd takes the place of the config dir and its after/ on
+-- 'runtimepath'. They differ when the cwd is a worktree, and two checkouts on
+-- 'runtimepath' load the config's modules from the wrong one and its `; extends`
+-- queries twice.
+local config, cwd = vim.fn.stdpath("config"), vim.fn.getcwd()
+vim.opt.runtimepath = vim.tbl_map(function(dir)
+    if dir == config then return cwd end
+    if dir == config .. "/after" then return cwd .. "/after" end
+    return dir
+end, vim.opt.runtimepath:get())
+if not vim.list_contains(vim.opt.runtimepath:get(), cwd) then vim.opt.runtimepath:prepend(cwd) end
 -- Local plugins carry the grammars' queries; init.lua puts them on rtp too.
 require("dev_plugins").add(vim.fn.getcwd())
 -- Vendored plenary — clone with: make test-deps
