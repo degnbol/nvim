@@ -100,3 +100,29 @@ describe("byte_after", function()
         end
     end
 end)
+
+describe("find_in_code_fences", function()
+    -- No filetype: ftplugin/markdown.lua needs plugins the harness lacks.
+    local function markdown(lines)
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+        return buf
+    end
+
+    it("finds a whole word in a fence only", function()
+        local buf = markdown { "x max", "```lua", "max x", "```" }
+        assert.same({ 2, 4, 2, 5 }, ts.find_in_code_fences(buf, "x", buf))
+    end)
+
+    it("uses the 'iskeyword' of the keyword buffer", function()
+        local buf = markdown { "```typst", "x-cited-rule cited-rule", "```" }
+        local keyword_buf = vim.api.nvim_create_buf(false, true)
+        vim.bo[keyword_buf].iskeyword = "@,48-57,_,-"
+        assert.same({ 1, 13, 1, 23 }, ts.find_in_code_fences(buf, "cited-rule", keyword_buf))
+    end)
+
+    it("gives nil for prose-only markdown", function()
+        local buf = markdown { "cited-rule is a term" }
+        assert.is_nil(ts.find_in_code_fences(buf, "cited-rule", buf))
+    end)
+end)

@@ -104,6 +104,33 @@ function M.nth_enclosing(ranges, reference, n)
     return distinct[n]
 end
 
+---The first whole-word match of a word in the code fence contents of a
+---markdown buffer, in document order. Word boundaries (`/\<`, `/\>`) follow
+---the 'iskeyword' of `keyword_buf`.
+---@param buf integer markdown buffer
+---@param word string matched literally
+---@param keyword_buf integer
+---@return Range4|nil range 0-based, end exclusive; nil without a match
+function M.find_in_code_fences(buf, word, keyword_buf)
+    local root = vim.treesitter.get_parser(buf, "markdown"):parse()[1]:root()
+    local query = vim.treesitter.query.parse("markdown", "(code_fence_content) @content")
+    local pattern = [[\V\<]] .. vim.fn.escape(word, [[\]]) .. [[\>]]
+    return vim.api.nvim_buf_call(keyword_buf, function()
+        for _, node in query:iter_captures(root, buf) do
+            local start_row, start_col, end_row, end_col = node:range()
+            local lines = vim.api.nvim_buf_get_text(buf, start_row, start_col, end_row, end_col, {})
+            for i, line in ipairs(lines) do
+                local _, first, last = unpack(vim.fn.matchstrpos(line, pattern))
+                if first >= 0 then
+                    local row = start_row + i - 1
+                    local offset = i == 1 and start_col or 0
+                    return { row, offset + first, row, offset + last }
+                end
+            end
+        end
+    end)
+end
+
 ---@type table<string, true>|nil
 local filetype_set
 
