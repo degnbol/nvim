@@ -92,6 +92,8 @@ return {
                     "awk",
                     "rust",
                     "javascript",
+                    "typescript",
+                    "jsdoc", -- Injection in javascript/typescript docs using `@param`, etc.
                     "scala",
                     "sql",
                     "tsv", -- also .tab and .bed; the csv parser requires it too
