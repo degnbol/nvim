@@ -219,7 +219,7 @@ return {
                 pattern = "*.tex",
                 group = vim.api.nvim_create_augroup("TexMain", { clear = true }),
                 callback = function()
-                    local mainfile = vim.fs.find("main.tex", { type = "file", upward = true })[1]
+                    local mainfile = vim.fs.find("main.tex", { type = "file", upward = true, follow = true })[1]
                     if mainfile ~= nil then vim.b.vimtex_main = mainfile end
                 end
             })

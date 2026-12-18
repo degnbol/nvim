@@ -15,7 +15,7 @@ vim.keymap.set("n", "<leader>oo", "<Cmd>AsciidoctorOpenPDF<CR><CR>",
     { buffer = true, desc = "Open compiled PDF" })
 vim.keymap.set("n", "<leader>cC", function()
     vim.api.nvim_create_autocmd("BufWritePost", {
-        buffer = 0,
+        buf = 0,
         group = vim.api.nvim_create_augroup("asciidocCompile", { clear = true }),
         command = "silent Asciidoctor2PDF",
     })

@@ -19,7 +19,7 @@ return {
         end, "Pin buffer as main", { buffer=true})
         -- main.typ upward for a multi-file project, else the buffer itself so a
         -- standalone doc's refs still resolve.
-        local mainfile = vim.fs.find("main.typ", {type="file", upward=true})[1]
+        local mainfile = vim.fs.find("main.typ", {type="file", upward=true, follow=true})[1]
         pinMain(mainfile or vim.api.nvim_buf_get_name(bufnr))
     end,
 }

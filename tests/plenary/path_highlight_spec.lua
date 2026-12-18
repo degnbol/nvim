@@ -93,7 +93,7 @@ describe("path_highlight.existing_len", function()
 
     before_each(function()
         tmp = vim.fn.tempname()
-        vim.fn.mkdir(tmp, "p")
+        vim.fs.mkdir(tmp, { parents = true })
         existing = tmp .. "/real.md"
         assert.are.equal(0, vim.fn.writefile({ "x" }, existing))
     end)

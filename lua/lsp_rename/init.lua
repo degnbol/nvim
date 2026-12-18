@@ -21,12 +21,15 @@ local matchers = {
 --- @param encoding string
 --- @return lsp.TextEdit
 local function to_text_edit(bufnr, edit, encoding)
-    local util = vim.lsp.util
+    local function character(row, col)
+        local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, true)[1]
+        return vim.str_utfindex(line, encoding, col, false)
+    end
     --- @type lsp.TextEdit
     local text_edit = {
         range = {
-            start = { line = edit.srow, character = util.character_offset(bufnr, edit.srow, edit.scol, encoding) },
-            ["end"] = { line = edit.erow, character = util.character_offset(bufnr, edit.erow, edit.ecol, encoding) },
+            start = { line = edit.srow, character = character(edit.srow, edit.scol) },
+            ["end"] = { line = edit.erow, character = character(edit.erow, edit.ecol) },
         },
         newText = edit.newText,
     }
@@ -46,7 +49,7 @@ local function augment(workspace_edit, ctx)
     for _, file in ipairs(files) do
         local edit = file.edits[1]
         if edit then
-            local bufnr = vim.uri_to_bufnr(file.uri)
+            local bufnr = vim.uri.to_buf(file.uri)
             vim.fn.bufload(bufnr)
             old = lsp.range_text(bufnr, edit.range, encoding)
             new = edit.newText
@@ -56,7 +59,7 @@ local function augment(workspace_edit, ctx)
     if not old or old == new then return end
 
     for _, file in ipairs(files) do
-        local bufnr = vim.uri_to_bufnr(file.uri)
+        local bufnr = vim.uri.to_buf(file.uri)
         vim.fn.bufload(bufnr)
         local fts = matchers[vim.bo[bufnr].filetype]
         if fts then

@@ -5,7 +5,7 @@ description: Neovim version audit procedure for this config. Use when neovim has
 
 # Neovim Version Audit
 
-Last audited: 0.12.5
+Last audited: 0.13.0
 
 ## Procedure
 
@@ -79,14 +79,17 @@ complete (not partial or experimental).
 | `expand("%:p")` | `vim.api.nvim_buf_get_name(0)` | 0.5 |
 | `json_encode(v)` | `vim.json.encode(v)` | 0.6 |
 | `json_decode(s)` | `vim.json.decode(s)` | 0.6 |
-| `delete(path)` | `vim.uv.fs_unlink(path)` | 0.10 |
-| `mkdir(path, "p")` | `vim.fn.mkdir()` still simpler for "p" flag | — |
+| `delete(path)` | `vim.fs.rm(path)` | 0.11 |
+| `mkdir(path, "p")` | `vim.fs.mkdir(path, { parents = true })` | 0.13 |
 | `filereadable(p)` | `vim.uv.fs_stat(p)` | 0.10 |
 | `isdirectory(p)` | `vim.uv.fs_stat(p)` check `.type == "directory"` | 0.10 |
 | `system(cmd)` | `vim.system(cmd):wait()` | 0.10 |
 | `systemlist(cmd)` | `vim.split(vim.system(cmd):wait().stdout, '\n', { trimempty = true })` | 0.10 |
 | `jobstart(cmd)` | `vim.system(cmd)` or `vim.uv.spawn()` | 0.10 |
+| `jobwait(jobs)` | `vim.system(cmd):wait()` | 0.10 |
 | `timer_start(ms, fn)` | `vim.defer_fn(fn, ms)` or `vim.uv.new_timer()` | 0.10 |
+| `rpcnotify(...)` | `vim.rpcnotify(...)` (vimscript one deprecated 0.13) | 0.5 |
+| `rpcrequest(...)` | `vim.rpcrequest(...)` (vimscript one deprecated 0.13) | 0.5 |
 
 ### Functions with NO replacement (do not warn)
 
@@ -140,3 +143,21 @@ Config fixes:
   defaults for them are disabled.
 - `vim.opt.diffopt:append` duplicates `linematch:` items. Use `:set+=`.
 - `nvim_buf_add_highlight` and `nvim_err_writeln` replaced.
+
+### 0.13.0 (2026-12-18) — release after 0.12.5
+
+No `news-0.13.txt`: `news.txt` covers the 0.13 cycle. The `mkdir` row in the
+table above was out of sync with the hook, which already denied `mkdir`,
+`jobwait`, `rpcnotify` and `rpcrequest`. Config fixes:
+
+- `vim._async` (private) is gone; the public `vim.async` replaces it.
+  `run(fn, cb)` is now `run(fn):on_complete(cb)`, and `join(n, fns)` is
+  `utils.async.join` (semaphore + `pawait`, errors dropped as before).
+- `vim.uri_*` → `vim.uri.*`; `vim.lsp.util.character_offset` →
+  `vim.str_utfindex`.
+- Autocmd API key `buffer` → `buf`.
+- `vim.fs.find` with `type` no longer follows symlinks in upward searches.
+  `follow = true` added where `type = "file"` is set.
+- `vim.fn.mkdir(p, "p")` → `vim.fs.mkdir(p, { parents = true })`.
+
+The config now needs nvim ≥ 0.13 (`vim.async`, `vim.uri`, `buf` key).

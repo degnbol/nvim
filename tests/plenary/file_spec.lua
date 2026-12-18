@@ -12,7 +12,7 @@ describe("read_lines", function()
 
     before_each(function()
         dir = vim.fn.tempname()
-        vim.fn.mkdir(dir, "p")
+        vim.fs.mkdir(dir, { parents = true })
     end)
 
     after_each(function()

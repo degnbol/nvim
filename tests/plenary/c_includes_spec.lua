@@ -47,14 +47,14 @@ end)
 describe("c_includes.search_dirs", function()
     it("reports the compiler's search dirs", function()
         if vim.fn.executable("clang") == 0 then return pending("clang not installed") end
-        local dirs = require("vim._async").run(function() return c_includes.search_dirs("clang", "c") end):wait()
+        local dirs = vim.async.run(function() return c_includes.search_dirs("clang", "c") end):wait()
         assert.truthy(c_includes.find_header("stdio.h", dirs))
     end)
 end)
 
 describe("c_includes.find_header", function()
     local tmp = vim.fn.tempname()
-    vim.fn.mkdir(vim.fs.joinpath(tmp, "b", "sub"), "p")
+    vim.fs.mkdir(vim.fs.joinpath(tmp, "b", "sub"), { parents = true })
     vim.fn.writefile({}, vim.fs.joinpath(tmp, "b", "sub", "x.h"))
 
     it("returns the path in the first dir that holds the header", function()

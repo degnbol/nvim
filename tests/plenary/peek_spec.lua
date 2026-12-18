@@ -59,7 +59,7 @@ describe("K peek", function()
 
     before_each(function()
         dir = vim.fn.tempname()
-        vim.fn.mkdir(dir, "p")
+        vim.fs.mkdir(dir, { parents = true })
         vim.cmd("syntax enable") -- open_floating_preview only stylizes with it
     end)
 

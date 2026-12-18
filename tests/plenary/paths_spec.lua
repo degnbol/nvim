@@ -67,7 +67,7 @@ describe("utils.paths.resolve_location_under_cursor", function()
 
     before_each(function()
         tmp = vim.fn.tempname()
-        vim.fn.mkdir(tmp .. "/src", "p")
+        vim.fs.mkdir(tmp .. "/src", { parents = true })
         for _, name in ipairs({ "x.lua", "x.md", "a,b.py", "src/x.py" }) do
             assert.are.equal(0, vim.fn.writefile({ "1", "2", "3" }, tmp .. "/" .. name))
         end
@@ -204,7 +204,7 @@ describe("gf mapping", function()
 
     before_each(function()
         dir = vim.fn.tempname()
-        vim.fn.mkdir(dir, "p")
+        vim.fs.mkdir(dir, { parents = true })
     end)
 
     after_each(function()

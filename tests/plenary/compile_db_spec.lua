@@ -8,10 +8,10 @@ local function project(files)
     local root = vim.fn.tempname()
     for path, lines in pairs(files) do
         local full = vim.fs.joinpath(root, path)
-        vim.fn.mkdir(vim.fs.dirname(full), "p")
+        vim.fs.mkdir(vim.fs.dirname(full), { parents = true })
         vim.fn.writefile(lines, full)
     end
-    vim.fn.mkdir(root, "p")
+    vim.fs.mkdir(root, { parents = true })
     return assert(vim.uv.fs_realpath(root))
 end
 
@@ -76,7 +76,7 @@ describe("compile_db.collect_files", function()
 
     it("stops at the entry cap with a warning", function()
         local root = vim.fn.tempname()
-        vim.fn.mkdir(root, "p")
+        vim.fs.mkdir(root, { parents = true })
         for i = 1, 20010 do
             local file = io.open(vim.fs.joinpath(root, i .. ".c"), "w")
             assert(file):close()
@@ -96,7 +96,7 @@ end)
 --- @param fn async fun(): any
 --- @return any result
 local function run(fn)
-    return require("vim._async").run(fn):wait()
+    return vim.async.run(fn):wait()
 end
 
 describe("compile_db.infer_flags", function()
@@ -135,7 +135,7 @@ describe("compile_db.generate", function()
     it("writes one entry per source outside the project, once for concurrent calls", function()
         local root = project({ ["a.c"] = { '#include "a.h"' }, ["a.h"] = {}, ["sub/b.c"] = {} })
         local tasks = {}
-        for i = 1, 2 do tasks[i] = require("vim._async").run(function() return compile_db.generate(root) end) end
+        for i = 1, 2 do tasks[i] = vim.async.run(function() return compile_db.generate(root) end) end
         local results = vim.tbl_map(function(task) return task:wait() end, tasks)
         assert.are.equal(results[1], results[2])
         assert.are.same({ "a.c", "a.h", "sub/b.c" }, tree(root))

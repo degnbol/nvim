@@ -84,7 +84,7 @@ function M.notify_changed(stubs)
         { path = stubs, type = "file", limit = math.huge })
     ) do
         table.insert(changes, {
-            uri = vim.uri_from_fname(path),
+            uri = vim.uri.from_fname(path),
             type = vim.lsp.protocol.FileChangeType.Changed,
         })
     end
@@ -177,7 +177,7 @@ end
 local function location_path(result)
     local loc = result and (vim.islist(result) and result[1] or result)
     local uri = loc and (loc.uri or loc.targetUri)
-    return uri and vim.uri_to_fname(uri)
+    return uri and vim.uri.to_fname(uri)
 end
 
 --- Consider a package's stubs in whichever environment the server resolves it

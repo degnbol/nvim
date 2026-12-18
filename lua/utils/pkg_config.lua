@@ -1,5 +1,4 @@
 local async = require "utils/async"
-local vim_async = require "vim._async"
 
 local M = {}
 
@@ -68,7 +67,7 @@ local function build_index()
     local index, failures = {}, {}
     local jobs = vim.tbl_map(function(package)
         return function()
-            -- Stays set if the job raises: vim._async.join drops errors of its jobs.
+            -- Stays set if the job raises: async.join drops errors of its jobs.
             failures[package] = package .. ": did not run"
             local flags, err = words({ "pkg-config", "--maximum-traverse-depth=1", "--cflags-only-I", package })
             if flags then
@@ -79,7 +78,7 @@ local function build_index()
             end
         end
     end, packages)
-    vim_async.join(max_processes, jobs)
+    async.join(max_processes, jobs)
     return index, vim.tbl_values(failures)
 end
 
@@ -105,7 +104,7 @@ local function load_index(key)
         vim.notify("pkg-config failed, index not cached:\n" .. table.concat(failures, "\n"), vim.log.levels.WARN)
         return index
     end
-    vim.fn.mkdir(vim.fn.stdpath("cache"), "p")
+    vim.fs.mkdir(vim.fn.stdpath("cache"), { parents = true })
     local out, err = io.open(index_cache_path(), "w")
     if not out then
         vim.notify("pkg-config index not cached: " .. err, vim.log.levels.WARN)

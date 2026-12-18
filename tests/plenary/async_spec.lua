@@ -1,6 +1,6 @@
 ---@diagnostic disable: undefined-global
 local async = require("utils/async")
-local vim_async = require("vim._async")
+local vim_async = vim.async
 
 describe("async.system", function()
     it("returns the result on the main loop", function()
@@ -10,6 +10,25 @@ describe("async.system", function()
         end):wait()
         assert.are.equal("hi\n", result.stdout)
         assert.is_false(fast)
+    end)
+end)
+
+describe("async.join", function()
+    it("runs at most max at a time, waits for all, and drops errors", function()
+        local n_active, n_peak, finished = 0, 0, {}
+        local fns = vim.tbl_map(function(i)
+            return function()
+                n_active = n_active + 1
+                n_peak = math.max(n_peak, n_active)
+                vim_async.sleep(5)
+                n_active = n_active - 1
+                if i == 2 then error("boom", 0) end
+                finished[i] = true
+            end
+        end, { 1, 2, 3, 4, 5 })
+        vim_async.run(function() async.join(2, fns) end):wait(1000)
+        assert.are.equal(2, n_peak)
+        assert.are.same({ [1] = true, [3] = true, [4] = true, [5] = true }, finished)
     end)
 end)
 

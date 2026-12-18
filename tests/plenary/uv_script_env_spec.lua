@@ -224,7 +224,7 @@ describe("uv_script_env clients", function()
         -- nvim-lspconfig, which supplies `cmd`, is not on the test runtimepath.
         vim.lsp.config("basedpyright", { cmd = { server, "--stdio" } })
         local dir = vim.fn.tempname()
-        vim.fn.mkdir(dir, "p")
+        vim.fs.mkdir(dir, { parents = true })
 
         local envs = {}
         local ok, err = pcall(assert_client_per_script, dir, envs)

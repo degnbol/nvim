@@ -1,5 +1,5 @@
--- Helpers for async functions run by vim._async.run.
-local async = require "vim._async"
+-- Helpers for async functions run by vim.async.run.
+local async = vim.async
 
 local M = {}
 
@@ -13,6 +13,24 @@ function M.system(cmd, opts)
     -- vim.system calls back in a fast context, where most of the API is not allowed.
     async.await(1, vim.schedule)
     return result
+end
+
+--- Run functions concurrently, at most `max` at a time, and wait until all have
+--- finished. Errors the functions raise are dropped.
+--- @async
+--- @param max integer
+--- @param fns async fun()[]
+function M.join(max, fns)
+    local limit = async.semaphore(max)
+    local tasks = vim.tbl_map(function(fn)
+        return async.run(function()
+            -- A child that fails fails its parent, unless the parent is awaiting it.
+            pcall(limit.with, limit, fn)
+            -- Delivers a cancellation the pcall caught.
+            async.checkpoint()
+        end)
+    end, fns)
+    for _, task in ipairs(tasks) do async.await(task) end
 end
 
 --- Share runs of an async function: a call with the key of a run that has not yet

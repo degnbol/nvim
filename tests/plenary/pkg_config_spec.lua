@@ -58,7 +58,7 @@ end)
 describe("pkg_config.providers", function()
     local providers = require("utils/pkg_config").providers
     local tmp = vim.fn.tempname()
-    for _, dir in ipairs({ "inc", "inc/foo", "other", "shared/SDL2" }) do vim.fn.mkdir(vim.fs.joinpath(tmp, dir), "p") end
+    for _, dir in ipairs({ "inc", "inc/foo", "other", "shared/SDL2" }) do vim.fs.mkdir(vim.fs.joinpath(tmp, dir), { parents = true }) end
     vim.fn.writefile({}, vim.fs.joinpath(tmp, "inc", "foo", "foo.h"))
     vim.fn.writefile({}, vim.fs.joinpath(tmp, "other", "bar.h"))
     vim.fn.writefile({}, vim.fs.joinpath(tmp, "shared", "SDL2", "SDL.h"))
@@ -109,7 +109,7 @@ describe("pkg_config.include_dir_index", function()
     --- @return table<string, string[]>[] indexes one per call
     local function indexes_now(n_calls)
         local tasks = {}
-        for i = 1, n_calls do tasks[i] = require("vim._async").run(include_dir_index) end
+        for i = 1, n_calls do tasks[i] = vim.async.run(include_dir_index) end
         return vim.tbl_map(function(task) return task:wait() end, tasks)
     end
 
