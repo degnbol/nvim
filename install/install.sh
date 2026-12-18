@@ -6,8 +6,10 @@ git switch main
 git submodule update --init .
 cd install/
 
-# Installing from source to get :restart and vim.pack
-./neovim_source.sh
+source ~/dotfiles/shell/inst.sh   # inst() → brew / pacman / …
+# Release builds have :restart and vim.pack since 0.12. The package manager
+# keeps nvim current; a source build in /usr/local/bin shadowed it unupdated.
+inst neovim
 
 # We are tracking the dic files in git so no need to build them.
 # ./spell.sh
@@ -38,7 +40,6 @@ nvim --headless +"lua require('nvim-treesitter')._install_task:wait()" +qa
 # tectonic: self-contained XeTeX engine snacks.image prefers first for inline
 # math rendering (lua/plugins/pickers.lua). XeTeX reads unicode math natively.
 if ! command -v tectonic > /dev/null; then
-    source ~/dotfiles/shell/inst.sh   # inst() → brew / pacman / …
     inst tectonic
 fi
 
