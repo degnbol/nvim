@@ -1,8 +1,9 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 cd $0:h/..
-# If detached HEAD
-git switch main
+# Only from a detached HEAD, e.g. a fresh checkout: leave a branch as it is.
+git symbolic-ref -q HEAD > /dev/null || git switch main
+# Own repos have `update = none`, so a checked-out one is left as it is.
 git submodule update --init .
 cd install/
 
