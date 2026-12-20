@@ -99,6 +99,15 @@ describe("lsp-selection.with_selection", function()
         assert.is_truthy(lines:find "ranged" and lines:find "plain", lines)
     end)
 
+    it("passes the selection to fn", function()
+        vim.api.nvim_feedkeys("0lvj", "nx", false)
+        local range
+        selection.with_selection(function(r) range = r end)
+        -- The selection ends on "y" of line 2, byte 1 (0-indexed): the end is byte 2.
+        assert.are.same({ 0, 1, 1, 2 }, { range[1], range[2], range[3], range[4] })
+        assert.are.equal(vim.api.nvim_get_current_buf(), range.buf)
+    end)
+
     it("restores the requests of later calls", function()
         local ranged = stub_server("ranged", { hoverRange = true })
         vim.api.nvim_feedkeys("0vl", "nx", false)

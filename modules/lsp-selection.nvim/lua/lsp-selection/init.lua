@@ -29,13 +29,13 @@ local function visual_range()
     return vim.range(0, first[2] - 1, math.max(0, first[3] - 1), last[2] - 1, last[3])
 end
 
---- Leave Visual mode and call `fn`. While `fn` runs, a request of a method of
---- `M.capabilities` to a client of the current buffer whose server sets that
---- capability to true goes out with the selection as an `lsp.Range` in
---- `position`. The params that `fn` built, and the reply context, keep the
+--- Leave Visual mode and call `fn` with the selection. While `fn` runs, a
+--- request of a method of `M.capabilities` to a client of the current buffer
+--- whose server sets that capability to true goes out with the selection as
+--- an `lsp.Range` in `position`. The params that `fn` built, and the reply context, keep the
 --- cursor position. Requests that `fn` sends after it returns, e.g. from a
 --- callback, get no Range.
---- @param fn fun() e.g. vim.lsp.buf.hover
+--- @param fn fun(selection: vim.Range) selection end-exclusive
 function M.with_selection(fn)
     local selection = visual_range()
     -- Before the request: core drops a hover reply when the cursor has moved
@@ -55,7 +55,7 @@ function M.with_selection(fn)
             return request(method, params, ...)
         end
     end
-    local ok, err = xpcall(fn, debug.traceback)
+    local ok, err = xpcall(fn, debug.traceback, selection)
     for rpc, request in pairs(originals) do
         rpc.request = request
     end

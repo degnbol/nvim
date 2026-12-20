@@ -33,14 +33,16 @@ The table is `require("lsp-selection").capabilities`.
 FUNCTIONS                                            *lsp-selection-functions*
 
 with_selection({fn})                         *lsp-selection.with_selection()*
-    Leaves Visual mode and calls {fn}. While {fn} runs, each request of a
-    method of the capability table to a client of the current buffer whose
-    server sets that capability is sent with the selection as its
-    `position`. {fn} and the reply handlers see the params that {fn} built.
+    Leaves Visual mode and calls {fn} with the selection as an end-exclusive
+    |vim.Range|. Functions such as |vim.lsp.buf.hover()| ignore it. While
+    {fn} runs, each request of a method of the capability table to a client
+    of the current buffer whose server sets that capability is sent with the
+    selection as its `position`. {fn} and the reply handlers see the params
+    that {fn} built.
 
     Call it in Visual mode, e.g. from a Lua mapping with mode `x` or a
-    |:map-cmd| mapping. A blockwise selection is sent as the range from its
-    first to its last character.
+    |:map-cmd| mapping. For a blockwise selection, {fn} and the servers get
+    the range from its first to its last character, not the block.
 
     Only the requests that {fn} sends before it returns get the Range.
     |vim.lsp.buf.hover()| and |vim.lsp.buf.definition()| send theirs at
