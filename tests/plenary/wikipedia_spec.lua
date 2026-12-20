@@ -37,9 +37,9 @@ local function params(req)
     return vim.uri.parse(req.url).query
 end
 
---- Run async `fn` in a task, answering each request it sends with the next of
---- `responses`, a function answers its request itself. Returns the results of
---- `fn`, or raises its error.
+--- Run async `fn` in a task and answer each request it sends with the next of
+--- `responses`. A response that is a function answers its request itself.
+--- Returns the results of `fn`, or raises its error.
 local function call(fn, responses)
     local n_before = #requests
     local i_answered = n_before
@@ -61,8 +61,9 @@ local function call(fn, responses)
     return task:wait()
 end
 
--- An empty cache, and vim.net.request recording each request in `requests`.
--- plenary runs before_each and after_each only inside a describe.
+--- Point the cache at an empty directory and replace vim.net.request with a
+--- stub that records each request in `requests`.
+-- A function, not top-level code: plenary runs before_each only inside a describe.
 local function stub()
     vim.env.XDG_CACHE_HOME = vim.fn.tempname()
     requests = {}
@@ -81,6 +82,7 @@ local function stub()
     end
 end
 
+--- Undo `stub`: restore vim.net.request and the cache, and delete the stub cache.
 local function unstub()
     vim.net.request = real_request
     vim.fn.delete(vim.env.XDG_CACHE_HOME, "rf")
@@ -130,6 +132,27 @@ describe("wikipedia.query", function()
     it("sends a repeated title once", function()
         call(function() return wikipedia.query({ "TS", "TS" }) end, { QUERY_RESPONSE })
         assert.are.equal("TS", params(requests[1]).titles)
+    end)
+
+    it("follows a chain of redirects", function()
+        local response = {
+            query = {
+                redirects = { { from = "A", to = "B" }, { from = "B", to = "C" } },
+                pages = { { title = "C", pageid = 1, extract = "C is a letter." } },
+            },
+        }
+        local results = call(function() return wikipedia.query({ "A" }) end, { response })
+        assert.are.same({ title = "C", redirect = true, disambiguation = false, extract = "C is a letter." }, results.A)
+    end)
+
+    it("sends more than 50 titles in requests of at most 50", function()
+        local titles = {}
+        for i = 1, 51 do titles[i] = "T" .. i end
+        local empty = { query = { pages = {} } }
+        call(function() return wikipedia.query(titles) end, { empty, empty })
+        assert.are.equal(2, #requests)
+        assert.are.equal(50, #vim.split(params(requests[1]).titles, "|", { plain = true }))
+        assert.are.equal("T51", params(requests[2]).titles)
     end)
 
     it("follows continuation and merges the extracts", function()
@@ -262,6 +285,13 @@ describe("wikipedia.meanings", function()
         assert.are.equal("Ts (digraph)", meanings[3].title)
     end)
 
+    it("lists none for a title without an article", function()
+        local missing = { query = { pages = { { title = "Nonexistentpagexyzq", missing = true } } } }
+        assert.are.same({}, call(function() return wikipedia.meanings("Nonexistentpagexyzq") end, { missing }))
+        assert.are.same({}, call(function() return wikipedia.meanings("a|b") end, {}))
+        assert.are.equal(1, #requests)
+    end)
+
     it("answers from the cache", function()
         call(function() return wikipedia.meanings("TS") end, { DISAMBIGUATION })
         local meanings = call(function() return wikipedia.meanings("TS") end, {})
@@ -289,6 +319,16 @@ describe("wikipedia.html", function()
         })
         assert.is_false(ok)
         assert.matches("status 404", err)
+    end)
+
+    it("leaves no file when the caller's timeout closes the request", function()
+        local ok = async.run(function()
+            return async.timeout(20, async.run(wikipedia.html, "Cat"))
+        end):pwait(1000)
+        assert.is_false(ok)
+        assert.is_true(requests[1].closed)
+        local cache_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "wikipedia")
+        assert.are.same({}, vim.fs.find(function() return true end, { path = cache_dir, type = "file", limit = math.huge }))
     end)
 end)
 
