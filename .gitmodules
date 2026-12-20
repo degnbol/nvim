@@ -13,10 +13,6 @@
 	path = modules/kitty-conf.nvim
 	url = git@github.com:degnbol/kitty-conf.nvim.git
 	update = none
-[submodule "modules/agentic.nvim"]
-	path = modules/agentic.nvim
-	url = git@github.com:degnbol/agentic.nvim.git
-	update = none
 [submodule "lsp_ext/kitty-source"]
 	path = lsp_ext/extraPaths/kitty-source
 	url = https://github.com/kovidgoyal/kitty.git

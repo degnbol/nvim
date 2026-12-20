@@ -1,9 +1,14 @@
 -- vim.pack.add registry — all remote plugins.
--- Dev plugins (modules/) are on rtp manually, not managed here.
+-- Dev plugins (modules/ and the checkouts in dev_plugins.lua) are on rtp
+-- manually, not managed here, except a checkout that is missing.
 local gh = function(x) return "https://github.com/" .. x end
 
 -- lz.n is bootstrapped via packadd in init.lua, so let vim.pack load it normally.
 vim.pack.add({ gh("BirdeeHub/lz.n") })
+
+-- Dev plugin checkouts missing here, e.g. on a :connect remote. Loaded normally,
+-- as a dev plugin on the rtp is.
+vim.pack.add(require("dev_plugins").missing_srcs())
 
 -- All other plugins: prevent vim.pack from calling :packadd! — otherwise all
 -- opt/ plugins end up on rtp and their plugin/ files get sourced during startup,

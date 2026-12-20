@@ -13,7 +13,7 @@ setup only. All server configs live in `after/lsp/`; `after/lsp/tinymist.lua`
 chains nvim-lspconfig's `on_attach`.
 
 In-process LSP working examples in this config: `modules/kitty-conf.nvim`
-(hover + completion), `modules/agentic.nvim/lua/agentic/completion/lsp_server.lua`
+(hover + completion), `~/dotfiles/projects/agentic.nvim/lua/agentic/completion/lsp_server.lua`
 (trigger-character completion for `/` and `@`).
 
 Inspecting a server's replies: [references/probing.md](references/probing.md).
