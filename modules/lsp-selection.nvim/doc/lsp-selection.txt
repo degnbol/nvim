@@ -1,0 +1,56 @@
+*lsp-selection.txt*	LSP hover and definition for the Visual selection
+
+==============================================================================
+INTRODUCTION                                                   *lsp-selection*
+
+LSP requests such as textDocument/hover take a position, not a range.
+lsp-selection sends the Visual selection as an `lsp.Range` in the `position`
+field to the servers that accept one, and the cursor position to all other
+servers. It has no mappings and does not render replies.
+
+==============================================================================
+SERVER CAPABILITY                                   *lsp-selection-capability*
+
+A server accepts a Range for a method when it sets this key of
+`ServerCapabilities.experimental` to `true`:
+
+  textDocument/hover       `hoverRange`
+  textDocument/definition  `definitionRange`
+
+`hoverRange` is rust-analyzer's "Hover Range" extension
+(https://rust-analyzer.github.io/book/contributing/lsp-extensions.html#hover-range).
+`definitionRange` is the same contract for textDocument/definition. It is
+this plugin's own: no server or other client is known to use it.
+
+The table is `require("lsp-selection").capabilities`.
+
+==============================================================================
+FUNCTIONS                                            *lsp-selection-functions*
+
+Both functions read the Visual selection of the current window, so call them
+in Visual mode, e.g. from a Lua mapping with mode `x` or a |:map-cmd|
+mapping. A blockwise selection is sent as the range from its first to its
+last character. They raise an error outside Visual mode.
+
+params({method})                                     *lsp-selection.params()*
+    Returns a function of ({client}, {bufnr}) that gives the params of
+    {method} for that client, for the {params} argument of
+    |vim.lsp.buf_request_all()|. The selection and cursor are read when
+    params() is called. {method} is a key of the capability table.
+>lua
+    local sel = require("lsp-selection")
+    vim.keymap.set("x", "K", function()
+        vim.lsp.buf_request_all(0, "textDocument/hover",
+            sel.params("textDocument/hover"), function(results) end)
+    end)
+<
+definition([{on_list}])                          *lsp-selection.definition()*
+    Sends textDocument/definition with |lsp-selection.params()| to the
+    clients of the current buffer. With {on_list}, calls it with the
+    locations of all clients, in the form that the `on_list` of
+    |vim.lsp.ListOpts| gets. Else puts them in the quickfix list, and jumps
+    to a single location with a |tagstack| entry named by the first line
+    of the selected text, or opens the quickfix window for several. Ends
+    Visual mode before the request is sent.
+
+ vim:tw=78:ts=8:ft=help:norl:
