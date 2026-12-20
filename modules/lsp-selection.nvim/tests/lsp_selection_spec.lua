@@ -107,6 +107,17 @@ describe("lsp-selection.with_selection", function()
         assert.are.same({ line = 0, character = 1 }, ranged["textDocument/hover"].position)
     end)
 
+    it("restores the requests after an error and raises it", function()
+        local ranged = stub_server("ranged", { hoverRange = true })
+        vim.api.nvim_feedkeys("0vl", "nx", false)
+        local ok, err = pcall(selection.with_selection, function() error "boom" end)
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find "boom")
+        vim.lsp.buf.hover()
+        assert.are.same({ line = 0, character = 1 }, ranged["textDocument/hover"].position)
+    end)
+
+
     it("sends the selection of v, v$, V and CTRL-V", function()
         local ranged = stub_server("ranged", { hoverRange = true })
         local cases = {

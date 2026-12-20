@@ -7,6 +7,15 @@ M.capabilities = {
     ["textDocument/definition"] = "definitionRange",
 }
 
+--- Whether the server of `client` accepts a Range as the `position` of
+--- `method`.
+--- @param client vim.lsp.Client
+--- @param method string
+--- @return boolean
+local function accepts(client, method)
+    return vim.tbl_get(client.server_capabilities, "experimental", M.capabilities[method]) == true
+end
+
 --- The Visual selection of the current window. A blockwise selection gives
 --- the range from its first to its last character.
 --- @return vim.Range end-exclusive
@@ -24,8 +33,8 @@ end
 --- `M.capabilities` to a client of the current buffer whose server sets that
 --- capability to true goes out with the selection as an `lsp.Range` in
 --- `position`. The params that `fn` built, and the reply context, keep the
---- cursor position. Only requests that `fn` sends before it returns get the
---- Range, as |vim.lsp.buf.hover()| and |vim.lsp.buf.definition()| do.
+--- cursor position. Requests that `fn` sends after it returns, e.g. from a
+--- callback, get no Range.
 --- @param fn fun() e.g. vim.lsp.buf.hover
 function M.with_selection(fn)
     local selection = visual_range()
@@ -36,18 +45,17 @@ function M.with_selection(fn)
     --- @type table<vim.lsp.rpc.PublicClient, function> the original request function by client rpc
     local originals = {}
     for _, client in ipairs(vim.lsp.get_clients { bufnr = 0 }) do
-        local experimental = client.server_capabilities.experimental or {}
         local request = client.rpc.request
         originals[client.rpc] = request
         client.rpc.request = function(method, params, ...)
-            if experimental[M.capabilities[method]] == true then
+            if accepts(client, method) then
                 local position = selection:to_lsp(client.offset_encoding)
                 params = vim.tbl_extend("force", params, { position = position })
             end
             return request(method, params, ...)
         end
     end
-    local ok, err = pcall(fn)
+    local ok, err = xpcall(fn, debug.traceback)
     for rpc, request in pairs(originals) do
         rpc.request = request
     end

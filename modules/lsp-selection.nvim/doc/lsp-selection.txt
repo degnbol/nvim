@@ -44,6 +44,7 @@ with_selection({fn})                         *lsp-selection.with_selection()*
 
     Only the requests that {fn} sends before it returns get the Range.
     |vim.lsp.buf.hover()| and |vim.lsp.buf.definition()| send theirs at
-    once. The swap replaces `client.rpc.request` while {fn} runs.
+    once. The swap replaces `client.rpc.request` while {fn} runs, so the
+    LSP log shows the params that {fn} built, not the Range.
 
  vim:tw=78:ts=8:ft=help:norl:
