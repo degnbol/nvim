@@ -1,19 +1,6 @@
 -- append $PATH to vim option &path (&path uses comma delim in text form and $PATH uses colon)
 vim.opt.path:append(vim.split(vim.env.PATH, ":"))
 
--- edit-in-kitty on remotes doesn't copy the env variables that are normally
--- present locally so we have to set the necessary ones. These are for julia
--- and python lsp to find the right binaries. These were found by copying all
--- of `env` and checking which fixed the problem by adding them to
--- `edit-in-kitty --env ...` which can be given multiple times like the kitty @
--- launch command.
--- Hardcoding miniforge base env path. It would be cooler to use activated env
--- somehow.
--- ~/.local/bin is location of jedi-language-server
-vim.env.PATH = vim.env.HOME
-	.. "/.local/bin/:/opt/homebrew/Caskroom/miniforge/base/bin:/opt/homebrew/bin:"
-	.. vim.env.PATH
-
 -- PyMOL stubs for LSP are in basedpyright extraPaths (after/lsp/basedpyright.lua),
 -- not PYTHONPATH — global PYTHONPATH breaks the real pymol binary.
 
