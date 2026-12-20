@@ -1,19 +1,20 @@
 # lsp-selection.nvim
 
-LSP hover and definition requests for the Visual selection. Servers that
-advertise a Range extension (rust-analyzer's `hoverRange`, this plugin's
+LSP hover and definition for the Visual selection, through core
+`vim.lsp.buf.hover()` and `vim.lsp.buf.definition()`. Servers that advertise
+a Range extension (rust-analyzer's `hoverRange`, this plugin's
 `definitionRange`) get the selection as an LSP Range. Other servers get the
 cursor position.
 
-Requires Neovim 0.13. The plugin has no mappings and renders nothing.
-`params(method)` gives per-client params for `vim.lsp.buf_request_all()`,
-and `definition()` jumps to or lists the locations.
+Requires Neovim 0.13. The plugin has no mappings.
 
 ```lua
-vim.keymap.set("x", "<C-]>", function() require("lsp-selection").definition() end)
+local sel = require("lsp-selection")
+vim.keymap.set("x", "K", function() sel.with_selection(vim.lsp.buf.hover) end)
+vim.keymap.set("x", "<C-]>", function() sel.with_selection(vim.lsp.buf.definition) end)
 ```
 
-Functions and the server capability contract: `:help lsp-selection`.
+The function and the server capability contract: `:help lsp-selection`.
 
 ## Tests
 

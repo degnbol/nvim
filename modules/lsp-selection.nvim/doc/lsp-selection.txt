@@ -4,10 +4,15 @@
 INTRODUCTION                                                   *lsp-selection*
 
 LSP requests such as textDocument/hover take a position, not a range.
-lsp-selection sends the Visual selection as an `lsp.Range` in the `position`
-field to the servers that accept one, and the cursor position to all other
-servers. It has no mappings and does not render replies.
-
+lsp-selection runs core LSP functions such as |vim.lsp.buf.hover()| so that
+the servers that accept a range get the Visual selection as an `lsp.Range` in
+the `position` field. All other servers get the cursor position, and core
+shows the replies as usual. lsp-selection has no mappings.
+>lua
+    local sel = require("lsp-selection")
+    vim.keymap.set("x", "K", function() sel.with_selection(vim.lsp.buf.hover) end)
+    vim.keymap.set("x", "<C-]>", function() sel.with_selection(vim.lsp.buf.definition) end)
+<
 ==============================================================================
 SERVER CAPABILITY                                   *lsp-selection-capability*
 
@@ -27,30 +32,18 @@ The table is `require("lsp-selection").capabilities`.
 ==============================================================================
 FUNCTIONS                                            *lsp-selection-functions*
 
-Both functions read the Visual selection of the current window, so call them
-in Visual mode, e.g. from a Lua mapping with mode `x` or a |:map-cmd|
-mapping. A blockwise selection is sent as the range from its first to its
-last character. They raise an error outside Visual mode.
+with_selection({fn})                         *lsp-selection.with_selection()*
+    Leaves Visual mode and calls {fn}. While {fn} runs, each request of a
+    method of the capability table to a client of the current buffer whose
+    server sets that capability is sent with the selection as its
+    `position`. {fn} and the reply handlers see the params that {fn} built.
 
-params({method})                                     *lsp-selection.params()*
-    Returns a function of ({client}, {bufnr}) that gives the params of
-    {method} for that client, for the {params} argument of
-    |vim.lsp.buf_request_all()|. The selection and cursor are read when
-    params() is called. {method} is a key of the capability table.
->lua
-    local sel = require("lsp-selection")
-    vim.keymap.set("x", "K", function()
-        vim.lsp.buf_request_all(0, "textDocument/hover",
-            sel.params("textDocument/hover"), function(results) end)
-    end)
-<
-definition([{on_list}])                          *lsp-selection.definition()*
-    Sends textDocument/definition with |lsp-selection.params()| to the
-    clients of the current buffer. With {on_list}, calls it with the
-    locations of all clients, in the form that the `on_list` of
-    |vim.lsp.ListOpts| gets. Else puts them in the quickfix list, and jumps
-    to a single location with a |tagstack| entry named by the first line
-    of the selected text, or opens the quickfix window for several. Ends
-    Visual mode before the request is sent.
+    Call it in Visual mode, e.g. from a Lua mapping with mode `x` or a
+    |:map-cmd| mapping. A blockwise selection is sent as the range from its
+    first to its last character.
+
+    Only the requests that {fn} sends before it returns get the Range.
+    |vim.lsp.buf.hover()| and |vim.lsp.buf.definition()| send theirs at
+    once. The swap replaces `client.rpc.request` while {fn} runs.
 
  vim:tw=78:ts=8:ft=help:norl:

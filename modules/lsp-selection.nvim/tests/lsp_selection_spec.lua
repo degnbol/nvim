@@ -2,7 +2,8 @@
 local selection = require "lsp-selection"
 
 --- Start an in-process server on the current buffer that answers hover and
---- definition and records the params of each request.
+--- definition on the next event loop iteration, as a server process would,
+--- and records the params of each request.
 --- @param name string
 --- @param experimental table|nil server_capabilities.experimental
 --- @param location lsp.Location|nil the definition reply
@@ -22,9 +23,10 @@ local function stub_server(name, experimental, location)
         return {
             request = function(method, params, callback)
                 id = id + 1
+                local request_id = id
                 received[method] = params
-                callback(nil, replies[method], id)
-                return true, id
+                vim.schedule(function() callback(nil, replies[method], request_id) end)
+                return true, request_id
             end,
             notify = function(method)
                 if method == "exit" then
@@ -45,15 +47,28 @@ local function stub_server(name, experimental, location)
     return received
 end
 
---- Send `method` with `selection.params(method)` and wait for all replies.
---- @param method string
-local function request(method)
-    local done = false
-    vim.lsp.buf_request_all(0, method, selection.params(method), function() done = true end)
-    assert(vim.wait(1000, function() return done end), method .. ": no reply")
+--- The lines of the first floating window, once one opens.
+--- @return string[]
+local function float_lines()
+    local float
+    assert(vim.wait(1000, function()
+        float = vim.iter(vim.api.nvim_list_wins()):find(function(win)
+            return vim.api.nvim_win_get_config(win).relative ~= ""
+        end)
+        return float ~= nil
+    end), "no float")
+    return vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(float), 0, -1, false)
 end
 
-describe("lsp-selection", function()
+--- Close all floating windows, so that the next hover opens a new float
+--- instead of entering the open one.
+local function close_floats()
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+        if vim.api.nvim_win_get_config(win).relative ~= "" then vim.api.nvim_win_close(win, true) end
+    end
+end
+
+describe("lsp-selection.with_selection", function()
     local path
     before_each(function()
         -- Resolved, as the buffer name is (/var is a symlink on macOS).
@@ -66,87 +81,68 @@ describe("lsp-selection", function()
         vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
         for _, client in ipairs(vim.lsp.get_clients()) do client:stop(true) end
         vim.wait(1000, function() return #vim.lsp.get_clients() == 0 end)
+        close_floats()
         vim.cmd "bwipeout!"
     end)
 
-    describe("params", function()
-        it("gives a hoverRange server the selection and others the cursor", function()
-            local ranged = stub_server("ranged", { hoverRange = true })
-            local plain = stub_server("plain")
-            vim.api.nvim_feedkeys("0vl", "nx", false)
-            request "textDocument/hover"
-            assert.are.same({ start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 2 } },
-                ranged["textDocument/hover"].position)
-            assert.are.same({ line = 0, character = 1 }, plain["textDocument/hover"].position)
-            assert.are.equal(vim.uri_from_fname(path), plain["textDocument/hover"].textDocument.uri)
-        end)
-
-        it("gives a definitionRange server the selection, not a hoverRange one", function()
-            local ranged = stub_server("ranged", { definitionRange = true })
-            local hover_only = stub_server("hover_only", { hoverRange = true })
-            vim.api.nvim_feedkeys("0lvl", "nx", false)
-            request "textDocument/definition"
-            assert.are.same({ start = { line = 0, character = 1 }, ["end"] = { line = 0, character = 3 } },
-                ranged["textDocument/definition"].position)
-            assert.are.same({ line = 0, character = 2 }, hover_only["textDocument/definition"].position)
-        end)
-
-        it("ends a v$ selection and its cursor at the end of the line", function()
-            local ranged = stub_server("ranged", { hoverRange = true })
-            local plain = stub_server("plain")
-            vim.api.nvim_feedkeys("0lvj$", "nx", false)
-            request "textDocument/hover"
-            assert.are.same({ start = { line = 0, character = 1 }, ["end"] = { line = 1, character = 3 } },
-                ranged["textDocument/hover"].position)
-            assert.are.same({ line = 1, character = 3 }, plain["textDocument/hover"].position)
-        end)
-
-        it("covers whole lines for V and first to last character for CTRL-V", function()
-            local ranged = stub_server("ranged", { hoverRange = true })
-            local cases = {
-                { keys = "gg0lVj", range = { start = { line = 0, character = 0 }, ["end"] = { line = 1, character = 3 } } },
-                { keys = "gg0l\22jl", range = { start = { line = 0, character = 1 }, ["end"] = { line = 1, character = 3 } } },
-            }
-            for _, case in ipairs(cases) do
-                vim.api.nvim_feedkeys(case.keys, "nx", false)
-                request "textDocument/hover"
-                assert.are.same(case.range, ranged["textDocument/hover"].position, case.keys)
-                vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
-            end
-        end)
+    it("gives core hover's request the selection for a hoverRange server only", function()
+        local ranged = stub_server("ranged", { hoverRange = true })
+        local plain = stub_server("plain")
+        vim.api.nvim_feedkeys("0vl", "nx", false)
+        selection.with_selection(vim.lsp.buf.hover)
+        assert.are.equal("n", vim.api.nvim_get_mode().mode)
+        assert.are.same({ start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 2 } },
+            ranged["textDocument/hover"].position)
+        assert.are.same({ line = 0, character = 1 }, plain["textDocument/hover"].position)
+        -- Core shows the replies: the cursor position check passed.
+        local lines = table.concat(float_lines(), "\n")
+        assert.is_truthy(lines:find "ranged" and lines:find "plain", lines)
     end)
 
-    describe("definition", function()
-        it("passes the locations of all servers to on_list", function()
-            local uri = vim.uri_from_fname(path)
-            local function location(line)
-                return { uri = uri, range = { start = { line = line, character = 0 }, ["end"] = { line = line, character = 1 } } }
-            end
-            local ranged = stub_server("ranged", { definitionRange = true }, location(1))
-            stub_server("plain", nil, location(0))
-            vim.api.nvim_feedkeys("0vl", "nx", false)
-            local what
-            selection.definition(function(list) what = list end)
-            assert(vim.wait(1000, function() return what ~= nil end), "on_list not called")
-            local lnums = vim.iter(what.items):map(function(item) return item.lnum end):totable()
-            table.sort(lnums)
-            assert.are.same({ 1, 2 }, lnums)
-            assert.are.equal("textDocument/definition", what.context.method)
-            assert.are.same({ line = 0, character = 0 }, ranged["textDocument/definition"].position.start)
-        end)
+    it("restores the requests of later calls", function()
+        local ranged = stub_server("ranged", { hoverRange = true })
+        vim.api.nvim_feedkeys("0vl", "nx", false)
+        selection.with_selection(function() end)
+        vim.lsp.buf.hover()
+        assert.are.same({ line = 0, character = 1 }, ranged["textDocument/hover"].position)
+    end)
 
-        it("jumps to a single location", function()
-            local uri = vim.uri_from_fname(path)
-            stub_server("ranged", { definitionRange = true },
-                { uri = uri, range = { start = { line = 1, character = 2 }, ["end"] = { line = 1, character = 3 } } })
-            vim.api.nvim_feedkeys("0vl", "nx", false)
-            selection.definition()
-            assert(vim.wait(1000, function() return vim.api.nvim_win_get_cursor(0)[1] == 2 end), "no jump")
-            assert.are.same({ 2, 2 }, vim.api.nvim_win_get_cursor(0))
-            assert.are.equal("n", vim.api.nvim_get_mode().mode)
-            local tag = vim.fn.gettagstack().items[1]
-            assert.are.equal("aé", tag.tagname)
-            assert.are.same({ 1, 2 }, { tag.from[2], tag.from[3] })
-        end)
+    it("sends the selection of v, v$, V and CTRL-V", function()
+        local ranged = stub_server("ranged", { hoverRange = true })
+        local cases = {
+            { keys = "gg0lvl", range = { start = { line = 0, character = 1 }, ["end"] = { line = 0, character = 3 } } },
+            { keys = "gg0lvj$", range = { start = { line = 0, character = 1 }, ["end"] = { line = 1, character = 3 } } },
+            { keys = "gg0lVj", range = { start = { line = 0, character = 0 }, ["end"] = { line = 1, character = 3 } } },
+            { keys = "gg0l\22jl", range = { start = { line = 0, character = 1 }, ["end"] = { line = 1, character = 3 } } },
+        }
+        for _, case in ipairs(cases) do
+            vim.api.nvim_feedkeys(case.keys, "nx", false)
+            selection.with_selection(vim.lsp.buf.hover)
+            assert.are.same(case.range, ranged["textDocument/hover"].position, case.keys)
+            float_lines()
+            close_floats()
+        end
+    end)
+
+    it("shows the hover of a v$ selection", function()
+        stub_server("ranged", { hoverRange = true })
+        vim.api.nvim_feedkeys("gg0vj$", "nx", false)
+        selection.with_selection(vim.lsp.buf.hover)
+        assert.are.same({ "ranged" }, float_lines())
+    end)
+
+    it("gives core definition's request the selection for a definitionRange server only", function()
+        local uri = vim.uri_from_fname(path)
+        local ranged = stub_server("ranged", { definitionRange = true },
+            { uri = uri, range = { start = { line = 1, character = 2 }, ["end"] = { line = 1, character = 3 } } })
+        local hover_only = stub_server("hover_only", { hoverRange = true })
+        vim.api.nvim_feedkeys("0vl", "nx", false)
+        selection.with_selection(vim.lsp.buf.definition)
+        assert(vim.wait(1000, function() return vim.api.nvim_win_get_cursor(0)[1] == 2 end), "no jump")
+        assert.are.same({ 2, 2 }, vim.api.nvim_win_get_cursor(0))
+        assert.are.equal("n", vim.api.nvim_get_mode().mode)
+        assert.are.same({ start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 2 } },
+            ranged["textDocument/definition"].position)
+        assert.are.same({ line = 0, character = 1 }, hover_only["textDocument/definition"].position)
     end)
 end)

@@ -20,74 +20,38 @@ local function visual_range()
     return vim.range(0, first[2] - 1, math.max(0, first[3] - 1), last[2] - 1, last[3])
 end
 
---- Per-client params for `method`, taken from the current window and Visual
---- selection when called. A client whose server sets
---- `experimental[M.capabilities[method]]` to true gets the selection as an
---- `lsp.Range` in `position`. Any other client gets the cursor.
---- @param method string a method of `M.capabilities`
---- @return fun(client: vim.lsp.Client, bufnr: integer): table params for vim.lsp.buf_request_all()
-function M.params(method)
-    local capability = assert(M.capabilities[method], "no Range extension for " .. method)
+--- Leave Visual mode and call `fn`. While `fn` runs, a request of a method of
+--- `M.capabilities` to a client of the current buffer whose server sets that
+--- capability to true goes out with the selection as an `lsp.Range` in
+--- `position`. The params that `fn` built, and the reply context, keep the
+--- cursor position. Only requests that `fn` sends before it returns get the
+--- Range, as |vim.lsp.buf.hover()| and |vim.lsp.buf.definition()| do.
+--- @param fn fun() e.g. vim.lsp.buf.hover
+function M.with_selection(fn)
     local selection = visual_range()
-    local cursor = vim.pos.cursor(0)
-    return function(client, bufnr)
-        local ranged = vim.tbl_get(client.server_capabilities, "experimental", capability) == true
-        return {
-            textDocument = vim.lsp.util.make_text_document_params(bufnr),
-            position = ranged and selection:to_lsp(client.offset_encoding) or cursor:to_lsp(client.offset_encoding),
-        }
-    end
-end
-
---- Send textDocument/definition to the clients of the current buffer, with
---- the Visual selection as the position for a server that accepts a Range
---- and the cursor for any other. With `on_list`, pass it the locations
---- of all clients as |vim.lsp.ListOpts| `on_list` gets them. Else put them in
---- the quickfix list, and jump to a single location with a tagstack entry
---- named by the first line of the selected text, or open the list for
---- several. Ends Visual mode.
---- @param on_list fun(what: vim.fn.setqflist.what)|nil
-function M.definition(on_list)
-    local method = "textDocument/definition"
-    local bufnr = vim.api.nvim_get_current_buf()
-    if #vim.lsp.get_clients { bufnr = bufnr, method = method } == 0 then
-        vim.notify(method .. " is not supported by any client of the buffer", vim.log.levels.WARN)
-        return
-    end
-    local selection = visual_range()
-    local tagname = vim.api.nvim_buf_get_text(bufnr, selection[1], selection[2], selection[3], selection[4], {})[1]
-    local from = vim.fn.getpos "."
-    from[1] = bufnr
-    local params = M.params(method)
-    -- Else a jump moves the cursor in Visual mode and stretches the selection.
+    -- Before the request: core drops a hover reply when the cursor has moved
+    -- since, and leaving Visual mode moves a cursor past the end of the line.
     vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
 
-    vim.lsp.buf_request_all(bufnr, method, params, function(results)
-        local items = {}
-        for client_id, reply in vim.spairs(results) do
-            if reply.err then
-                vim.notify(("%s (client %d): %s"):format(method, client_id, reply.err.message), vim.log.levels.WARN)
-            elseif reply.result then
-                local client = assert(vim.lsp.get_client_by_id(client_id))
-                local locations = vim.islist(reply.result) and reply.result or { reply.result }
-                vim.list_extend(items, vim.lsp.util.locations_to_items(locations, client.offset_encoding))
+    --- @type table<vim.lsp.rpc.PublicClient, function> the original request function by client rpc
+    local originals = {}
+    for _, client in ipairs(vim.lsp.get_clients { bufnr = 0 }) do
+        local experimental = client.server_capabilities.experimental or {}
+        local request = client.rpc.request
+        originals[client.rpc] = request
+        client.rpc.request = function(method, params, ...)
+            if experimental[M.capabilities[method]] == true then
+                local position = selection:to_lsp(client.offset_encoding)
+                params = vim.tbl_extend("force", params, { position = position })
             end
+            return request(method, params, ...)
         end
-        if #items == 0 then
-            vim.notify("No definition found", vim.log.levels.INFO)
-            return
-        end
-
-        local what = { title = "Definition", items = items, context = { bufnr = bufnr, method = method } }
-        if on_list then return on_list(what) end
-        vim.fn.setqflist({}, " ", what)
-        if #items == 1 then
-            vim.fn.settagstack(vim.fn.bufwinid(bufnr), { items = { { tagname = tagname, from = from } } }, "t")
-            vim.cmd.cfirst()
-        else
-            vim.cmd "botright copen"
-        end
-    end)
+    end
+    local ok, err = pcall(fn)
+    for rpc, request in pairs(originals) do
+        rpc.request = request
+    end
+    if not ok then error(err, 0) end
 end
 
 return M

@@ -50,6 +50,26 @@ return {
 			require("symbol-ls").setup({ filetypes = { "markdown", "AgenticChat" } })
 		end,
 	},
+	{
+		"lsp-selection.nvim",
+		load = function() end,
+		-- Core v_K ('keywordprg') and v_CTRL-] (tags) where no client has the method.
+		keys = vim.iter({ K = "hover", ["<C-]>"] = "definition" })
+			:map(function(lhs, name)
+				return {
+					lhs,
+					function()
+						if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/" .. name }) == 0 then
+							return vim.api.nvim_feedkeys(vim.keycode(lhs), "nx", false)
+						end
+						require("lsp-selection").with_selection(vim.lsp.buf[name])
+					end,
+					mode = "x",
+					desc = "LSP " .. name .. " for the selection",
+				}
+			end)
+			:totable(),
+	},
 	-- scala (not yet in Mason)
 	{
 		"nvim-metals",
