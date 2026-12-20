@@ -354,4 +354,26 @@ function M.resolve_path(token, bufnr)
     return vim.fs.normalize(vim.fs.joinpath(M.buf_dir(bufnr), path))
 end
 
+-- Bytes of a cache_name before its hash suffix: room for the suffix and an
+-- extension within the 255-byte file name limit.
+local CACHE_NAME_MAX = 200
+
+--- A file name for the arbitrary key `s`: `s` with '/', '%' and a leading '.'
+--- percent-encoded, cut to at most 200 bytes at a character boundary, then '-'
+--- and the first 8 hex digits of sha256(s). Keys that differ only in case or
+--- Unicode normalization get different names, also on file systems that
+--- ignore those differences (APFS by default).
+---@param s string UTF-8
+---@return string
+function M.cache_name(s)
+    local encoded = s:gsub("[/%%]", function(char) return ("%%%02X"):format(char:byte()) end)
+        :gsub("^%.", "%%2E")
+    if #encoded > CACHE_NAME_MAX then
+        local i_last = CACHE_NAME_MAX
+        i_last = i_last + vim.str_utf_start(encoded, i_last + 1) - 1
+        encoded = encoded:sub(1, i_last)
+    end
+    return encoded .. "-" .. vim.fn.sha256(s):sub(1, 8)
+end
+
 return M

@@ -628,3 +628,32 @@ describe("gf mapping", function()
         assert.are.equal(1, vim.api.nvim_win_get_cursor(0)[1])
     end)
 end)
+
+describe("utils.paths.cache_name", function()
+    it("keeps a plain key readable and appends the first 8 hex of its sha256", function()
+        assert.are.equal("Cat-48735c4f", paths.cache_name("Cat"))
+    end)
+
+    it("gives keys that differ only in case different names", function()
+        assert.are.equal("CAT-15b89a56", paths.cache_name("CAT"))
+        assert.are_not.equal(paths.cache_name("Cat"):lower(), paths.cache_name("CAT"):lower())
+    end)
+
+    it("percent-encodes '/', '%' and a leading '.'", function()
+        assert.are.equal("AC%2FDC-5a5abe39", paths.cache_name("AC/DC"))
+        assert.are.equal("100%25-32e48995", paths.cache_name("100%"))
+        assert.are.equal("%2Ehidden-16924190", paths.cache_name(".hidden"))
+    end)
+
+    it("fits a long key in a file name, also with an extension", function()
+        for _, char in ipairs({ "a", "é", "/" }) do
+            local key = char:rep(300)
+            local name = paths.cache_name(key)
+            assert.is_true(#name + #".json" <= 255, #name)
+            assert.are_not.equal(name, paths.cache_name(key .. char))
+            -- The cut does not split a multibyte character: APFS needs valid UTF-8.
+            local prefix = name:match("^(.*)%-%x+$")
+            assert.are.equal(0, vim.str_utf_end(prefix, #prefix))
+        end
+    end)
+end)
