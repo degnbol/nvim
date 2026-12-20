@@ -26,7 +26,10 @@ local MAX_TITLES = 50
 ---@field title string canonical title, after normalization and redirect
 ---@field redirect boolean whether the queried title is a redirect
 ---@field disambiguation boolean
----@field extract string plain text of the introduction
+---@field section? string the section of the article that the queried title
+--- redirects to, when the article has a heading of that name
+---@field extract string plain text of the introduction of `section` (up to its
+--- first subheading), else of the article
 
 ---@class wikipedia.Meaning
 ---@field title? string the linked article the line starts with
@@ -132,6 +135,7 @@ end
 ---@field pages table<string, table> page objects by title
 ---@field normalized table<string, string> requested title → normalized title
 ---@field redirects table<string, string> redirect title → target title
+---@field fragments table<string, string> redirect title → section of the target
 
 --- Run an action=query request with `params` (formatversion 2) and follow its
 --- continuation until complete. Raises on a failed request, invalid JSON or an
@@ -141,7 +145,7 @@ end
 ---@return wikipedia.QueryResult
 local function api_query(params)
     ---@type wikipedia.QueryResult
-    local result = { pages = {}, normalized = {}, redirects = {} }
+    local result = { pages = {}, normalized = {}, redirects = {}, fragments = {} }
     local continue = {}
     while continue do
         local base = { action = "query", format = "json", formatversion = 2 }
@@ -157,6 +161,7 @@ local function api_query(params)
         for _, field in ipairs({ "normalized", "redirects" }) do
             for _, alias in ipairs(response.query[field] or {}) do
                 result[field][alias.from] = alias.to
+                result.fragments[alias.from] = alias.tofragment
             end
         end
         merge_pages(result.pages, response.query.pages or {})
@@ -167,18 +172,21 @@ end
 
 --- The page that `title` names in an action=query `response`, after its
 --- normalization and each redirect, or false when it has no article.
+--- Its `section` is not set.
 ---@param response wikipedia.QueryResult
 ---@param title string
 ---@return wikipedia.Page|false
+---@return string|nil fragment the section that the last redirect names
 local function page_of(response, title)
     local normalized = response.normalized[title] or title
-    local target, seen = normalized, {}
+    local target, fragment, seen = normalized, nil, {}
     while response.redirects[target] and not seen[target] do
         seen[target] = true
+        fragment = response.fragments[target]
         target = response.redirects[target]
     end
     local page = response.pages[target]
-    if not page or page.missing or page.invalid then return false end
+    if not page or page.missing or page.invalid then return false, nil end
     ---@type wikipedia.Page
     local result = {
         title = page.title,
@@ -186,7 +194,46 @@ local function page_of(response, title)
         disambiguation = page.pageprops ~= nil and page.pageprops.disambiguation ~= nil,
         extract = page.extract or "",
     }
-    return result
+    return result, fragment
+end
+
+--- The plain text of section `heading` of an article, up to the next heading
+--- of any level, trimmed.
+---@param text string plain text of the article, headings as `== Heading ==` lines
+---@param heading string
+---@return string|nil section nil when `text` has no such heading or the section has no text before its next heading
+local function section_intro(text, heading)
+    local lines = {}
+    local in_section = false
+    for line in vim.gsplit(text, "\n", { plain = true }) do
+        local title = line:match("^=+%s*(.-)%s*=+%s*$")
+        if title and in_section then break end
+        if in_section then table.insert(lines, line) end
+        in_section = in_section or title == heading
+    end
+    local section = vim.trim(table.concat(lines, "\n"))
+    return section ~= "" and section or nil
+end
+
+--- Replace the extract of each of `pages` with the introduction of the
+--- section in `fragments` when its article has a heading of that name, and
+--- set its `section`. Sends one request per article, with continuation.
+---@async
+---@param pages wikipedia.Page[]
+---@param fragments string[] the section of each page
+local function use_sections(pages, fragments)
+    if #pages == 0 then return end
+    local titles = vim.list.unique(vim.tbl_map(function(page) return page.title end, pages))
+    local articles = api_query({ titles = table.concat(titles, "|"), prop = "extracts", explaintext = 1 }).pages
+    for i, page in ipairs(pages) do
+        local article = articles[page.title]
+        local heading = fragments[i]:gsub("_", " ")
+        local section = article and article.extract and section_intro(article.extract, heading)
+        if section then
+            page.section = heading
+            page.extract = section
+        end
+    end
 end
 
 --- Look up `titles`: per title its page, or false when it has no article.
@@ -224,8 +271,17 @@ function M.query(titles)
             explaintext = 1,
             exlimit = "max",
         })
+        local redirected, fragments = {}, {}
         for _, title in ipairs(batch) do
-            results[title] = page_of(response, title)
+            local page, fragment = page_of(response, title)
+            results[title] = page
+            if page and fragment then
+                table.insert(redirected, page)
+                table.insert(fragments, fragment)
+            end
+        end
+        use_sections(redirected, fragments)
+        for _, title in ipairs(batch) do
             write(M.cache_path("query", title, "json"), vim.json.encode(results[title]))
         end
     end
@@ -289,11 +345,12 @@ function M.meanings(title)
     return meanings
 end
 
---- `title` as the percent-encoded path segment of an article URL.
----@param title string
+--- `name` as the path segment or fragment of an article URL: spaces as '_',
+--- percent-encoded.
+---@param name string title or heading
 ---@return string
-local function title_segment(title)
-    return vim.uri.encode((title:gsub(" ", "_")), "rfc3986")
+local function title_segment(name)
+    return vim.uri.encode((name:gsub(" ", "_")), "rfc3986")
 end
 
 --- A cache file holding the HTML of article `title` (Wikipedia REST API
@@ -309,11 +366,14 @@ function M.html(title)
     return path
 end
 
---- The URL of article `title`.
+--- The URL of article `title`, at its `section` when given.
 ---@param title string
+---@param section string|nil heading
 ---@return string
-function M.url(title)
-    return "https://" .. HOST .. "/wiki/" .. title_segment(title)
+function M.url(title, section)
+    local url = "https://" .. HOST .. "/wiki/" .. title_segment(title)
+    if section then url = url .. "#" .. title_segment(section) end
+    return url
 end
 
 --- The page title of an English Wikipedia URL, desktop or mobile host,

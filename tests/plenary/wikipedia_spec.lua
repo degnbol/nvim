@@ -145,6 +145,60 @@ describe("wikipedia.query", function()
         assert.are.same({ title = "C", redirect = true, disambiguation = false, extract = "C is a letter." }, results.A)
     end)
 
+    it("gives the section that a redirect names, else the article intro", function()
+        local intros = {
+            query = {
+                redirects = {
+                    { from = "Burst kinetics", to = "Enzyme kinetics", tofragment = "Pre-steady-state kinetics" },
+                    { from = "Ping-pong mechanism", to = "Enzyme kinetics", tofragment = "Ping–pong mechanisms" },
+                },
+                pages = { { title = "Enzyme kinetics", pageid = 1, extract = "Enzyme kinetics is a study." } },
+            },
+        }
+        local article = {
+            query = {
+                pages = {
+                    {
+                        title = "Enzyme kinetics",
+                        pageid = 1,
+                        extract = table.concat({
+                            "Enzyme kinetics is a study.",
+                            "",
+                            "== Multi-substrate reactions ==",
+                            'Substituted-enzyme ("ping–pong") mechanisms',
+                            "",
+                            "== Pre-steady-state kinetics ==",
+                            "",
+                            "In the first moment, no product has formed.",
+                            "The burst phase follows.",
+                            "",
+                            "=== Burst phase ===",
+                            "A subsection.",
+                        }, "\n"),
+                    },
+                },
+            },
+        }
+        local results = call(function()
+            return wikipedia.query({ "Burst kinetics", "Ping-pong mechanism" })
+        end, { intros, article })
+        assert.are.same({
+            title = "Enzyme kinetics",
+            redirect = true,
+            disambiguation = false,
+            section = "Pre-steady-state kinetics",
+            extract = "In the first moment, no product has formed.\nThe burst phase follows.",
+        }, results["Burst kinetics"])
+        assert.are.same({
+            title = "Enzyme kinetics",
+            redirect = true,
+            disambiguation = false,
+            extract = "Enzyme kinetics is a study.",
+        }, results["Ping-pong mechanism"])
+        assert.are.equal("Enzyme kinetics", params(requests[2]).titles)
+        assert.is_nil(params(requests[2]).exintro)
+    end)
+
     it("sends more than 50 titles in requests of at most 50", function()
         local titles = {}
         for i = 1, 51 do titles[i] = "T" .. i end
@@ -335,6 +389,10 @@ end)
 describe("wikipedia.url", function()
     it("builds the article URL", function()
         assert.are.equal("https://en.wikipedia.org/wiki/Zero-point_energy", wikipedia.url("Zero-point energy"))
+        assert.are.equal(
+            "https://en.wikipedia.org/wiki/Enzyme_kinetics#Pre-steady-state_kinetics",
+            wikipedia.url("Enzyme kinetics", "Pre-steady-state kinetics")
+        )
     end)
 
     it("round-trips through title_from_url", function()
