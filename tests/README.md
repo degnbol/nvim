@@ -14,7 +14,7 @@ nvim --headless -u tests/minimal_init.lua -c "PlenaryBustedDirectory tests/plena
 
 Run a single test file:
 ```zsh
-nvim --headless -u tests/minimal_init.lua -c "PlenaryBustedFile tests/plenary/colors_spec.lua"
+nvim --headless -u tests/minimal_init.lua -c "PlenaryBustedDirectory tests/plenary/paths_spec.lua {minimal_init = 'tests/minimal_init.lua'}"
 ```
 
 ## Writing tests
@@ -46,7 +46,7 @@ Tests should avoid triggering the full plugin/ftplugin machinery where possible,
 
 `PlenaryBustedDirectory` (the `make test` target) spawns one nvim per spec file with `--noplugin` (`plenary/test_harness.lua:44,90`), so nothing in `plugin/` runs — a mapping, command or autocmd defined there is simply absent. Source what a spec needs in its describe body: `vim.cmd.runtime("plugin/paths.lua")`.
 
-`PlenaryBustedFile` instead runs in the current nvim, which started without `--noplugin` and so has `plugin/` loaded. A spec that depends on it passes there and fails under `make test`.
+`PlenaryBustedFile` also spawns a child nvim with `--noplugin`, but without `-u` (`plenary/test_harness.lua:84-100,196`): the child runs the config's own `init.lua`, not `minimal_init.lua`, so it tests the modules of `stdpath('config')`. In a worktree, that is the main checkout's code.
 
 `ftplugin/` and the config's filetype detection do apply either way: setting `vim.bo.filetype = "zsh"` gets overridden to `"sh.zsh"`. So setting a filetype can pull in an ftplugin that requires a plugin the harness does not install (`ftplugin/markdown.lua` → `mini.hipatterns`) — `vim.cmd("filetype plugin off")` in the spec avoids that.
 
