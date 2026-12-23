@@ -29,6 +29,8 @@ vim.filetype.add {
     },
     pattern = {
         [".*%.blend%.py"] = "python.blender",
+        [".*sioyek.*/prefs[%w_]*%.config"] = "sioyek",
+        [".*sioyek.*/keys[%w_]*%.config"] = "sioyek",
         [".*%.py"] = {
             function(_, bufnr)
                 local first = vim.api.nvim_buf_get_lines(bufnr, 0, 1, false)[1] or ""

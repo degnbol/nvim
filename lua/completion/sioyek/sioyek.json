@@ -1,0 +1,2599 @@
+{
+ "options": {
+  "add_newlines_when_copying_text": {
+   "type": "bool",
+   "default": "0"
+  },
+  "adjust_annotation_colors_for_dark_mode": {
+   "type": "bool",
+   "default": "1"
+  },
+  "align_link_dest_to_top": {
+   "type": "bool",
+   "default": "0"
+  },
+  "allow_horizontal_drag_when_document_is_small": {
+   "type": "bool",
+   "default": "0"
+  },
+  "allow_main_view_scroll_while_in_overview": {
+   "type": "bool",
+   "default": "0"
+  },
+  "alphabetic_link_tags": {
+   "type": "bool",
+   "default": "0"
+  },
+  "alt_click_command": {
+   "type": "macro",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "alt_right_click_command": {
+   "type": "macro",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "always_copy_selected_text": {
+   "type": "bool",
+   "default": "0"
+  },
+  "annotations_directory": {
+   "type": "string"
+  },
+  "auto_rename_downloaded_papers": {
+   "type": "bool",
+   "default": "0"
+  },
+  "autocenter_visual_scroll": {
+   "type": "bool",
+   "default": "0"
+  },
+  "automatically_download_matching_paper_name": {
+   "type": "bool",
+   "default": "1"
+  },
+  "back_rect_hold_command": {
+   "type": "macro",
+   "default": "goto_mark"
+  },
+  "back_rect_tap_command": {
+   "type": "macro",
+   "default": "prev_state"
+  },
+  "background_color": {
+   "type": "color3",
+   "default": "0.97 0.97 0.97",
+   "doc": "Specifies the background color of the app (this is different from the background color of PDF page which is configured using customcolor, this color is only shown when the displayed page is smaller than the screen). The syntax to set colors is:\n\n```\nbackground_color  r  g  b\n```\n\nwhere r,g and b red, green and blue values between 0 and 1. For example in order to set the background color to gray we can add the following to our `prefs_user.config`:\n\n```\nbackground_color  0.5  0.5  0.5\n```"
+  },
+  "background_pixel_fix": {
+   "type": "bool",
+   "default": "0"
+  },
+  "case_sensitive_search": {
+   "type": "bool",
+   "default": "0",
+   "doc": "It is enabled by default. If disabled, we use case-insensitive searching."
+  },
+  "check_for_updates_on_startup": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, sioyek checks for new versions on startup and notifies the user if a new version if available.\n\n```\ncheck_for_updates_on_startup\t1\n```"
+  },
+  "collapsed_toc": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, we initially collapse all table of content entries."
+  },
+  "context_menu_items": {
+   "type": "string"
+  },
+  "context_menu_items_for_bookmarks": {
+   "type": "string",
+   "default": "delete_visible_annotation|edit_selected_annotation|move_selected_bookmark"
+  },
+  "context_menu_items_for_highlights": {
+   "type": "string",
+   "default": "delete_highlight|edit_selected_annotation|add_highlight(a)|add_highlight(b)|add_highlight(c)"
+  },
+  "context_menu_items_for_links": {
+   "type": "string"
+  },
+  "context_menu_items_for_overview": {
+   "type": "string"
+  },
+  "context_menu_items_for_selected_text": {
+   "type": "string",
+   "default": "copy|add_highlight(a)|add_highlight(b)|add_highlight(c)"
+  },
+  "control_click_command": {
+   "type": "macro",
+   "default": "smart_jump_under_cursor",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "control_right_click_command": {
+   "type": "macro",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "create_table_of_contents_if_not_exists": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If set and the file doesn't have a table of contents, we use heuristic methods to create a table of contents. You can use `max_created_toc_size` to prevent creating very large table of contents.\n\n```\ncreate_table_of_contents_if_not_exists 1\nmax_created_toc_size 5000\n```"
+  },
+  "custom_background_color": {
+   "type": "color3",
+   "default": "0.180 0.204 0.251",
+   "doc": "Specify the background and text color when using custom color mode (by executing `toggle_custom_color` command).\n\n```\ncustom_background_color\t\t0.18 0.20 0.25\ncustom_text_color\t\t\t1.0 1.0 1.0\n```"
+  },
+  "custom_color_contrast": {
+   "type": "float",
+   "default": "0.5",
+   "min": "0.0",
+   "max": "1.0"
+  },
+  "custom_color_mode_empty_background_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0"
+  },
+  "custom_text_color": {
+   "type": "color3",
+   "default": "0.847 0.871 0.914",
+   "doc": "Specify the background and text color when using custom color mode (by executing `toggle_custom_color` command).\n\n```\ncustom_background_color\t\t0.18 0.20 0.25\ncustom_text_color\t\t\t1.0 1.0 1.0\n```"
+  },
+  "dark_mode_background_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0",
+   "doc": "Specifies the background color when dark mode is enabled."
+  },
+  "dark_mode_contrast": {
+   "type": "float",
+   "default": "0.8",
+   "min": "0.0",
+   "max": "1.0",
+   "doc": "White text in dark mode can be annoying for the eyes. This option allows us to dim the white colors when dark mode is enabled. Allowed values are between 0.0 and 1.0."
+  },
+  "default_dark_mode": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Use dark mode by default."
+  },
+  "default_open_file_path": {
+   "type": "string"
+  },
+  "disable_cursor_blinking": {
+   "type": "bool",
+   "default": "0"
+  },
+  "documentation_font_size": {
+   "type": "int",
+   "default": "16",
+   "min": "1",
+   "max": "100"
+  },
+  "dont_center_if_synctex_rect_is_visible": {
+   "type": "bool",
+   "default": "0"
+  },
+  "enable_experimental_features": {
+   "type": "bool",
+   "default": "0"
+  },
+  "epub_css": {
+   "type": "string"
+  },
+  "epub_font_size": {
+   "type": "float",
+   "default": "14",
+   "min": "0.0",
+   "max": "100.0"
+  },
+  "epub_height": {
+   "type": "float",
+   "default": "700",
+   "min": "0.0",
+   "max": "1000.0"
+  },
+  "epub_width": {
+   "type": "float",
+   "default": "400",
+   "min": "0.0",
+   "max": "1000.0"
+  },
+  "exact_highlight_select": {
+   "type": "bool"
+  },
+  "execute_command_a": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_b": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_c": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_d": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_e": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_f": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_g": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_h": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_i": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_j": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_k": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_l": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_m": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_n": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_o": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_p": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_q": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_r": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_s": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_t": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_u": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_v": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_w": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_x": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_y": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "execute_command_z": {
+   "type": "string",
+   "doc": "Predefined shell commands to be executed using `execute_predefined_command`. `%1` expands to the path of the current file, `%2` expands to name of the current file and `%3` expands to current selected text.\nFor example, suppose you have a command named `ocr` which takes a file path and produces an OCR'd version of the document. You can add the following to you `prefs_user.config`:\n\n```\nexecute_command_o\tocr \"%1\"\n```\n\nYou can later quickly invoke this command by executing `execute_predefined_command` and then pressing `o`.\n\n   The command parsing code in sioyek is not very good. For example it can not handle multiple commands like `command1 args;command2` or commands that include spaces. If you want to run a complex command, first put all commands in a script file and then run the script file using using sioyek like this: `/path/to/script.sh %1 %2 %3`."
+  },
+  "external_links": {
+   "type": "bool",
+   "default": "1"
+  },
+  "fail_safe_auto_save_session": {
+   "type": "bool",
+   "default": "0"
+  },
+  "fastread_opacity": {
+   "type": "float",
+   "default": "0.5",
+   "min": "0.0",
+   "max": "1.0"
+  },
+  "fill_textbar_with_selected_text": {
+   "type": "bool",
+   "default": "1"
+  },
+  "fit_to_page_width_ratio": {
+   "type": "float",
+   "default": "0.75",
+   "min": "0.25",
+   "max": "1.0",
+   "doc": "Ratio of screen width to use when using `fit_to_screen_width_ratio` command. Can be useful for very wide screens.\n\n```\nfit_to_page_width_ratio 0.75\n```"
+  },
+  "flat_toc": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Displays a simplified flat table of contents instead of a hierarchical one. This can improve performance for documents with very large number of table of contents entries (thousands).\nAcceptable values are 0 and 1."
+  },
+  "font_size": {
+   "type": "int",
+   "default": "-1",
+   "min": "1",
+   "max": "100",
+   "doc": "Size of the UI font."
+  },
+  "force_custom_line_algorithm": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Use legacy line detection algorithm instead of the MuPDF one."
+  },
+  "forward_rect_hold_command": {
+   "type": "macro",
+   "default": "set_mark"
+  },
+  "forward_rect_tap_command": {
+   "type": "macro",
+   "default": "next_state"
+  },
+  "free_touchpad_movement": {
+   "type": "bool",
+   "default": "0"
+  },
+  "freetext_bookmark_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0"
+  },
+  "freetext_bookmark_font_size": {
+   "type": "float",
+   "default": "8.0",
+   "min": "0.0",
+   "max": "100.0"
+  },
+  "fuzzy_searching": {
+   "type": "bool",
+   "default": "0"
+  },
+  "gamma": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.0",
+   "max": "1.0"
+  },
+  "gg_uses_labels": {
+   "type": "bool",
+   "default": "0"
+  },
+  "google_scholar_address": {
+   "type": "string"
+  },
+  "helper_window_move": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "helper_window_size": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "hide_overlapping_link_labels": {
+   "type": "bool",
+   "default": "1"
+  },
+  "highlight_color_a": {
+   "type": "color3",
+   "default": "0.94 0.64 1.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_b": {
+   "type": "color3",
+   "default": "0.00 0.46 0.86",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_c": {
+   "type": "color3",
+   "default": "0.60 0.25 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_d": {
+   "type": "color3",
+   "default": "0.30 0.00 0.36",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_e": {
+   "type": "color3",
+   "default": "0.10 0.10 0.10",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_f": {
+   "type": "color3",
+   "default": "0.00 0.36 0.19",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_g": {
+   "type": "color3",
+   "default": "0.17 0.81 0.28",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_h": {
+   "type": "color3",
+   "default": "1.00 0.80 0.60",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_i": {
+   "type": "color3",
+   "default": "0.50 0.50 0.50",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_j": {
+   "type": "color3",
+   "default": "0.58 1.00 0.71",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_k": {
+   "type": "color3",
+   "default": "0.56 0.49 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_l": {
+   "type": "color3",
+   "default": "0.62 0.80 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_m": {
+   "type": "color3",
+   "default": "0.76 0.00 0.53",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_n": {
+   "type": "color3",
+   "default": "0.00 0.20 0.50",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_o": {
+   "type": "color3",
+   "default": "1.00 0.64 0.02",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_p": {
+   "type": "color3",
+   "default": "1.00 0.66 0.73",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_q": {
+   "type": "color3",
+   "default": "0.26 0.40 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_r": {
+   "type": "color3",
+   "default": "1.00 0.00 0.06",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_s": {
+   "type": "color3",
+   "default": "0.37 0.95 0.95",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_t": {
+   "type": "color3",
+   "default": "0.00 0.60 0.56",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_u": {
+   "type": "color3",
+   "default": "0.88 1.00 0.40",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_v": {
+   "type": "color3",
+   "default": "0.45 0.04 1.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_w": {
+   "type": "color3",
+   "default": "0.60 0.00 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_x": {
+   "type": "color3",
+   "default": "1.00 1.00 0.50",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_y": {
+   "type": "color3",
+   "default": "1.00 1.00 0.00",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_color_z": {
+   "type": "color3",
+   "default": "1.00 0.31 0.02",
+   "doc": "The color to use for highlights of type `a` to `z`."
+  },
+  "highlight_delete_threshold": {
+   "type": "float",
+   "default": "0.1",
+   "min": "0.0",
+   "max": "0.1"
+  },
+  "highlight_link_destination": {
+   "type": "bool",
+   "default": "0"
+  },
+  "highlight_links": {
+   "type": "bool",
+   "default": "0"
+  },
+  "highlight_middle_click": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If enabled, highlights the selected text by middle clicking on it."
+  },
+  "hold_middle_click_command": {
+   "type": "macro",
+   "default": "download_paper_under_cursor"
+  },
+  "horizontal_move_amount": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.1",
+   "max": "10.0",
+   "doc": "How many inches we move vertically/horizontally when performing move_* commands."
+  },
+  "horizontal_scroll_past_page_ends": {
+   "type": "bool",
+   "default": "0"
+  },
+  "hover_overview": {
+   "type": "bool",
+   "default": "0"
+  },
+  "ignore_scroll_events": {
+   "type": "bool",
+   "default": "0"
+  },
+  "ignore_whitespace_in_presentation_mode": {
+   "type": "bool",
+   "default": "0"
+  },
+  "incremental_search": {
+   "type": "bool",
+   "default": "0"
+  },
+  "inverse_search_command": {
+   "type": "string",
+   "doc": "The command to use when trying to do inverse search into a LaTeX document. %1 expands to the name of the file and %2 expands to the line number. For example:\n\n```\ninverse_search_command \t\t\"C:\\path\\to\\vscode\\Code.exe\" -r -g %1:%2\n```"
+  },
+  "invert_selected_text": {
+   "type": "bool",
+   "default": "0"
+  },
+  "inverted_horizontal_scrolling": {
+   "type": "bool",
+   "default": "0"
+  },
+  "inverted_preserved_image_colors": {
+   "type": "bool",
+   "default": "0"
+  },
+  "item_list_prefix": {
+   "type": "string",
+   "default": ">",
+   "doc": "A prefix character to use before list of items (for example can be used to display a checkmark before each of the bookmarks).\n\n```\nitem_list_prefix\t✔️\n```"
+  },
+  "keyboard_point_selection": {
+   "type": "bool",
+   "default": "0"
+  },
+  "keyboard_select_background_color": {
+   "type": "color4",
+   "default": "0.9 0.75 0.0 1.0"
+  },
+  "keyboard_select_font_size": {
+   "type": "int",
+   "default": "20",
+   "min": "1",
+   "max": "100"
+  },
+  "keyboard_select_inclusive": {
+   "type": "bool",
+   "default": "0"
+  },
+  "keyboard_select_text_color": {
+   "type": "color4",
+   "default": "0.0 0.0 0.5 1.0"
+  },
+  "keyboard_selected_tag_background_color": {
+   "type": "color4",
+   "default": "0.0 0.0 0.0 1.0"
+  },
+  "keyboard_selected_tag_text_color": {
+   "type": "color4",
+   "default": "1.0 1.0 1.0 1.0"
+  },
+  "keymap": {
+   "type": "directive",
+   "doc": "A key binding, as a line of `keys_user.config`."
+  },
+  "landscape_back_ui_rect": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 -1.0 -0.7"
+  },
+  "landscape_forward_ui_rect": {
+   "type": "rect",
+   "default": "true 0.7 1.0 -1.0 -0.7"
+  },
+  "landscape_middle_left_rect": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 -0.3 0.3"
+  },
+  "landscape_middle_right_rect": {
+   "type": "rect",
+   "default": "true 0.7 1.0 -0.3 0.3"
+  },
+  "landscape_visual_mark_next": {
+   "type": "rect",
+   "default": "true 0.7 1.0 0.7 1.0"
+  },
+  "landscape_visual_mark_prev": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 0.7 1.0"
+  },
+  "left_click_scroll_down_command": {
+   "type": "macro"
+  },
+  "left_click_scroll_up_command": {
+   "type": "macro"
+  },
+  "libgen_address": {
+   "type": "string"
+  },
+  "lighten_colors_when_embedding_annotations": {
+   "type": "bool",
+   "default": "1"
+  },
+  "linear_filter": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, we use linear texture filtering instead of the normal nearest neighbour filtering. This is useful when using manual display resolution scale which causes the nearest neighbour filter to look bad."
+  },
+  "link_destination_highlight_color": {
+   "type": "color3",
+   "default": "1.0 0.0 0.0"
+  },
+  "link_destination_highlight_timeout": {
+   "type": "float",
+   "default": "1.0",
+   "min": "-1.0",
+   "max": "100.0"
+  },
+  "link_highlight_color": {
+   "type": "color3",
+   "default": "0.0 0.0 1.0",
+   "doc": "The color used to highlight links in PDF files."
+  },
+  "macos_hide_titlebar": {
+   "type": "bool",
+   "default": "0"
+  },
+  "macos_titlebar_color": {
+   "type": "color3",
+   "default": "-1.0 -1.0 -1.0"
+  },
+  "main_window_move": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "main_window_size": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "max_created_toc_size": {
+   "type": "int",
+   "default": "5000",
+   "min": "1",
+   "max": "100000",
+   "doc": "Limits the maximum size of created table of contents"
+  },
+  "menu_screen_width_ratio": {
+   "type": "float",
+   "default": "0.9",
+   "min": "0.0",
+   "max": "1.0"
+  },
+  "middle_click_command": {
+   "type": "macro"
+  },
+  "middle_click_search_engine": {
+   "type": "string",
+   "default": "s",
+   "doc": "The letter corresponding to `search_url_*` configs to use when middle clicking/shift-middle clicking on text.\nExample:\n\n```\nmiddle_click_search_engine \t\tg\n```\n\nThis causes the search engine configures using `search_url_g` to be used when middle clicking on text."
+  },
+  "middle_left_rect_hold_command": {
+   "type": "macro"
+  },
+  "middle_left_rect_tap_command": {
+   "type": "macro"
+  },
+  "middle_right_rect_hold_command": {
+   "type": "macro"
+  },
+  "middle_right_rect_tap_command": {
+   "type": "macro"
+  },
+  "move_screen_percentage": {
+   "type": "float",
+   "default": "0.5",
+   "min": "0.0",
+   "max": "1.0"
+  },
+  "move_screen_ratio": {
+   "type": "float",
+   "default": "0.5",
+   "min": "0.0",
+   "max": "1.0",
+   "doc": "The fraction of screen by which we move when executing `screen_down` and `screen_up` commands. (note that despite the name, the values are fractions between 0 and 1, not percentages)"
+  },
+  "multiline_menus": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If set, we show long menu items in multiple lines rather than truncating them."
+  },
+  "new_async_js_command": {
+   "type": "directive",
+   "doc": "`new_async_js_command _name file.js[::function]`: as `new_js_command`, asynchronous."
+  },
+  "new_command": {
+   "type": "directive",
+   "doc": "`new_command _name shell command`: a command that runs a shell command."
+  },
+  "new_js_command": {
+   "type": "directive",
+   "doc": "`new_js_command _name file.js[::function]`: a command that runs JavaScript."
+  },
+  "new_macro": {
+   "type": "directive",
+   "doc": "`new_macro _name command1;command2`: a command that runs sioyek commands."
+  },
+  "num_cached_pages": {
+   "type": "int",
+   "min": "0",
+   "max": "100"
+  },
+  "num_prerendered_next_slides": {
+   "type": "int",
+   "default": "1",
+   "min": "0",
+   "max": "5"
+  },
+  "num_prerendered_prev_slides": {
+   "type": "int",
+   "default": "0",
+   "min": "0",
+   "max": "5"
+  },
+  "numeric_tags": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If enabled we use numeric (instead of alphabetical) tags when executing `keyboard_*` commands."
+  },
+  "open_last_file_on_startup": {
+   "type": "bool",
+   "default": "1"
+  },
+  "overview_offset": {
+   "type": "fvec2",
+   "default": "0.0 0.0",
+   "doc": "Adjust the size of overview window. The values are in normalized window coordinates between -1 and 1.\n\n```\noverview_size 0.852604 0.597729\noverview_offset -0.0119792 0.120151\n```"
+  },
+  "overview_size": {
+   "type": "fvec2",
+   "default": "0.8 0.4",
+   "doc": "Adjust the size of overview window. The values are in normalized window coordinates between -1 and 1.\n\n```\noverview_size 0.852604 0.597729\noverview_offset -0.0119792 0.120151\n```"
+  },
+  "page_labels_in_table_of_contents": {
+   "type": "bool",
+   "default": "0"
+  },
+  "page_separator_color": {
+   "type": "color3",
+   "default": "0.9 0.9 0.9",
+   "doc": "Used to adjust the appearance of page separator.\n\n```\npage_separator_width 2\npage_separator_color 0.5 0.5 0.5\n```"
+  },
+  "page_separator_width": {
+   "type": "float",
+   "default": "0.0",
+   "min": "0.0",
+   "max": "10.0",
+   "doc": "Used to adjust the appearance of page separator.\n\n```\npage_separator_width 2\npage_separator_color 0.5 0.5 0.5\n```"
+  },
+  "page_space_x": {
+   "type": "float",
+   "default": "10.0",
+   "min": "0.0",
+   "max": "100.0"
+  },
+  "page_space_y": {
+   "type": "float",
+   "default": "10.0",
+   "min": "0.0",
+   "max": "100.0"
+  },
+  "paper_download_contrib_path": {
+   "type": "string",
+   "default": "hits.hits[]._source.contrib_names"
+  },
+  "paper_download_should_create_portal": {
+   "type": "bool",
+   "default": "1"
+  },
+  "paper_download_should_detect_paper_name": {
+   "type": "bool",
+   "default": "1"
+  },
+  "paper_download_title_path": {
+   "type": "string",
+   "default": "hits.hits[]._source.title"
+  },
+  "paper_download_url_path": {
+   "type": "string",
+   "default": "hits.hits[]._source.best_pdf_url"
+  },
+  "paper_search_url": {
+   "type": "string",
+   "default": "https://search.fatcat.wiki/fatcat_release/_search?q=%{query}"
+  },
+  "papers_folder_path": {
+   "type": "string",
+   "doc": "Path to a directory on your computer. Sioyek monitors the changes in this directory and if a new file is added to this directory while we have a pending portal, this file is automatically used as the destination of the portal. This is useful when creating a portal from a reference in a paper to the actual reference file."
+  },
+  "periodic_commands": {
+   "type": "string"
+  },
+  "persistance_period": {
+   "type": "float",
+   "default": "-1.0",
+   "min": "-1.0",
+   "max": "100000.0"
+  },
+  "portrait_back_ui_rect": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 -1.0 -0.7"
+  },
+  "portrait_forward_ui_rect": {
+   "type": "rect",
+   "default": "true 0.7 1.0 -1.0 -0.7"
+  },
+  "portrait_middle_left_rect": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 -0.3 0.3"
+  },
+  "portrait_middle_right_rect": {
+   "type": "rect",
+   "default": "true 0.7 1.0 -0.3 0.3"
+  },
+  "portrait_visual_mark_next": {
+   "type": "rect",
+   "default": "true 0.7 1.0 0.7 1.0"
+  },
+  "portrait_visual_mark_prev": {
+   "type": "rect",
+   "default": "true -1.0 -0.7 0.7 1.0"
+  },
+  "prerender_next_page_presentation": {
+   "type": "bool",
+   "default": "1",
+   "doc": "When in presentation mode, we pre-render the next page to remove flickering when moving between pages."
+  },
+  "prerendered_page_count": {
+   "type": "int",
+   "default": "0",
+   "min": "0",
+   "max": "10",
+   "doc": "The number of pages to pre-render. The larger it is, the more memory we use but there will be less flickering when quickly moving pages."
+  },
+  "preserve_image_colors_in_dark_mode": {
+   "type": "bool",
+   "default": "0"
+  },
+  "real_page_separation": {
+   "type": "bool",
+   "default": "0"
+  },
+  "recto_verso_adjustment": {
+   "type": "bool",
+   "default": "0"
+  },
+  "reload_interval_miliseconds": {
+   "type": "int",
+   "default": "200",
+   "min": "0",
+   "max": "10000"
+  },
+  "render_freetext_borders": {
+   "type": "bool",
+   "default": "0"
+  },
+  "render_pdf_annotations": {
+   "type": "bool",
+   "default": "1"
+  },
+  "rerender_overview": {
+   "type": "bool",
+   "default": "1",
+   "doc": "Normally we reuse the rendered page for overview window. This may cause the overview page to be blurry or too sharp if there is a significant difference between the zoom levels of the main window and overview window.\nIf `rerender_overview` is set, we rerender overview which solves this issue at the cost of some additional computation.\n\n```\nrerender_overview\t\t1\n```"
+  },
+  "resize_command": {
+   "type": "macro"
+  },
+  "restore_all_windows_on_startup": {
+   "type": "bool",
+   "default": "0"
+  },
+  "right_click_command": {
+   "type": "macro"
+  },
+  "right_click_context_menu": {
+   "type": "bool",
+   "default": "0"
+  },
+  "right_click_scroll_down_command": {
+   "type": "macro"
+  },
+  "right_click_scroll_up_command": {
+   "type": "macro"
+  },
+  "right_status_bar_format": {
+   "type": "string"
+  },
+  "ruler_auto_move_sensitivity": {
+   "type": "float",
+   "default": "40.0",
+   "min": "0.0",
+   "max": "200.0"
+  },
+  "ruler_color": {
+   "type": "color3",
+   "default": "0.5 0.5 0.5"
+  },
+  "ruler_display_mode": {
+   "type": "string",
+   "default": "underline"
+  },
+  "ruler_marker_color": {
+   "type": "color3",
+   "default": "1.0 0.0 0.0"
+  },
+  "ruler_mode": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If it is 1, we highlight a rectangle around the current line in visual mark mode. Otherwise, we highlight below the current line.\n\n```\nruler_mode  1\n```"
+  },
+  "ruler_padding": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.0",
+   "max": "10.0",
+   "doc": "Additional padding for ruler. Makes the ruler a little larger and more readable.\n\n```\nruler_padding 1.0\nruler_x_padding 5.0\n```"
+  },
+  "ruler_pixel_width": {
+   "type": "int",
+   "default": "2",
+   "min": "1",
+   "max": "100"
+  },
+  "ruler_stick_to_bottom": {
+   "type": "bool",
+   "default": "0"
+  },
+  "ruler_x_padding": {
+   "type": "float",
+   "default": "5.0",
+   "min": "0.0",
+   "max": "10.0",
+   "doc": "Additional padding for ruler. Makes the ruler a little larger and more readable.\n\n```\nruler_padding 1.0\nruler_x_padding 5.0\n```"
+  },
+  "scan_path": {
+   "type": "string"
+  },
+  "scroll_past_document_ends": {
+   "type": "bool",
+   "default": "1"
+  },
+  "scroll_zoom_inc_factor": {
+   "type": "float",
+   "default": "1.2",
+   "min": "1.0",
+   "max": "2.0"
+  },
+  "scrollview_sensitivity": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.0",
+   "max": "10.0"
+  },
+  "search_highlight_color": {
+   "type": "color3",
+   "default": "0.0 1.0 0.0",
+   "doc": "The color used to highlight search results."
+  },
+  "search_url_a": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_b": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_c": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_d": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_e": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_f": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_g": {
+   "type": "string",
+   "default": "https://www.google.com/search?q=",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_h": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_i": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_j": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_k": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_l": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_m": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_n": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_o": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_p": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_q": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_r": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_s": {
+   "type": "string",
+   "default": "https://scholar.google.com/scholar?q=",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_t": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_u": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_v": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_w": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_x": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_y": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "search_url_z": {
+   "type": "string",
+   "doc": "The web addresses used for performing `external_search` command. (see usage:External Search). Example:\n\n```\nsearch_url_g\thttps://www.google.com/search?q=\n```"
+  },
+  "shared_database_path": {
+   "type": "string",
+   "doc": "The path of `shared.db` database file. You can set this path to be in a synchronized folder (for example a Dropbox folder) and sioyek data will be automatically synchronized across your devices."
+  },
+  "shift_click_command": {
+   "type": "macro",
+   "default": "overview_under_cursor",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "shift_middle_click_search_engine": {
+   "type": "string",
+   "default": "l",
+   "doc": "The letter corresponding to `search_url_*` configs to use when middle clicking/shift-middle clicking on text.\nExample:\n\n```\nmiddle_click_search_engine \t\tg\n```\n\nThis causes the search engine configures using `search_url_g` to be used when middle clicking on text."
+  },
+  "shift_right_click_command": {
+   "type": "macro",
+   "doc": "Custom commands to run when mouse click is pressed while modifier keys are held down. For example:\n\n```\ncontrol_click_command overview_under_cursor\n```\n\nIf set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "should_draw_unrendered_pages": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, we display a checkerboard pattern for unrendered pages (by default we display nothing)."
+  },
+  "should_highlight_unselected_search": {
+   "type": "bool",
+   "default": "0"
+  },
+  "should_launch_new_instance": {
+   "type": "bool",
+   "default": "0",
+   "doc": "This is deprecated. Use `should_launch_new_window` instead.\n\nIf it is 0, then we use the previous instance of sioyek when launching a new file, otherwise a new instance is launched every time we open a new file."
+  },
+  "should_launch_new_window": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If it is 0, then we use the previous window of sioyek when opening a new file, otherwise a new window is opened every time we open a new file."
+  },
+  "should_load_tutorial_when_no_other_file": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If the last opened document is empty, load the tutorial PDF instead."
+  },
+  "should_use_multiple_monitors": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If it is 1, when launching the application if we detect multiple monitors, we automatically launch the helper window in second monitor.\nAcceptable values are 0 and 1."
+  },
+  "should_warn_about_user_key_override": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If set, we warn the user in command line when overriding already designated keybinds."
+  },
+  "show_close_portal_in_statusbar": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If enabled, it displays a statusbar message when we are close to a portal."
+  },
+  "show_closest_bookmark_in_statusbar": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If enabled, displays the text for closest bookmark in the statusbar."
+  },
+  "show_command_hints": {
+   "type": "bool",
+   "default": "0"
+  },
+  "show_doc_path": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Show the full document path instead of just the file name in list of recently opened documents."
+  },
+  "show_document_name_in_statusbar": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Displays the document name in sioyek's statusbar."
+  },
+  "show_most_recent_commands_first": {
+   "type": "bool",
+   "default": "1"
+  },
+  "show_statusbar_only_when_hovered": {
+   "type": "bool",
+   "default": "0"
+  },
+  "simplify_freehand_drawings": {
+   "type": "bool",
+   "default": "1"
+  },
+  "single_click_selects_words": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, single clicking and dragging mouse selects entire words rather than characters."
+  },
+  "single_main_window_move": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "single_main_window_size": {
+   "type": "ivec2",
+   "default": "-1 -1",
+   "doc": "Configures the size and position of the main window and the helper window. `single_main_window_*` is used when helper window is closed and the other configs are used when both windows are opened. \nThese values are automatically written to `auto.cong` file when sioyek exits but you can manually override them by setting them in your `prefs_user.config`.\n\n```\nsingle_main_window_size    1824 988\nsingle_main_window_move     22 21\nmain_window_size    1824 988\nmain_window_move     18 44\nhelper_window_size    1891 1033\nhelper_window_move     1951 0\n```"
+  },
+  "sliced_rendering": {
+   "type": "bool"
+  },
+  "smartcase_search": {
+   "type": "bool",
+   "default": "0"
+  },
+  "smooth_move_max_velocity": {
+   "type": "float",
+   "default": "1500",
+   "min": "0.0",
+   "max": "100000.0"
+  },
+  "smooth_scroll_drag": {
+   "type": "float",
+   "default": "3000.0",
+   "min": "10.0",
+   "max": "10000.0",
+   "doc": "When smooth scrolling is enabled (using `toggle_smooth_scroll` command), these control the speed and slowdown of movement.\n\n```\nsmooth_scroll_speed 3\nsmooth_scroll_drag 3000\n```"
+  },
+  "smooth_scroll_speed": {
+   "type": "float",
+   "default": "3.0",
+   "min": "0.0",
+   "max": "20.0",
+   "doc": "When smooth scrolling is enabled (using `toggle_smooth_scroll` command), these control the speed and slowdown of movement.\n\n```\nsmooth_scroll_speed 3\nsmooth_scroll_drag 3000\n```"
+  },
+  "sort_bookmarks_by_location": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If set, we sort the bookmarks by their location instead of their creation time."
+  },
+  "sort_highlights_by_location": {
+   "type": "bool",
+   "default": "1"
+  },
+  "source": {
+   "type": "directive",
+   "doc": "Read the config file at the path. A path that starts with `.` is relative to this file, `~` is the home directory."
+  },
+  "start_with_helper_window": {
+   "type": "bool",
+   "default": "0",
+   "doc": "Open helper window when sioyek starts."
+  },
+  "startup_commands": {
+   "type": "macro",
+   "doc": "Semicolon-separated list of commands to execute on startup. For example, to start in custom color mode and in visual scroll mode, you can add the following (the command names are the same as the ones displayed when opening the command window using `:`):\n\n```\nstartup_commands\t\ttoggle_custom_color;toggle_visual_scroll\n```"
+  },
+  "status_bar_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0",
+   "doc": "Allow you to customize the appearance of status bar.\n\n```\nstatus_bar_color        0 0 0\nstatus_bar_text_color   1 1 1\nstatus_bar_font_size    10\n```"
+  },
+  "status_bar_font_size": {
+   "type": "int",
+   "default": "-1",
+   "min": "1",
+   "max": "100",
+   "doc": "Allow you to customize the appearance of status bar.\n\n```\nstatus_bar_color        0 0 0\nstatus_bar_text_color   1 1 1\nstatus_bar_font_size    10\n```"
+  },
+  "status_bar_format": {
+   "type": "string"
+  },
+  "status_bar_text_color": {
+   "type": "color3",
+   "default": "1.0 1.0 1.0",
+   "doc": "Allow you to customize the appearance of status bar.\n\n```\nstatus_bar_color        0 0 0\nstatus_bar_text_color   1 1 1\nstatus_bar_font_size    10\n```"
+  },
+  "status_font": {
+   "type": "string"
+  },
+  "strike_line_width": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.0",
+   "max": "10.0"
+  },
+  "super_fast_search": {
+   "type": "bool",
+   "default": "1",
+   "doc": "If enabled, indexes the document text and considerably speeds of searching. It also enables `regex_search` command which uses the index to search for regular expressions."
+  },
+  "synctex_highlight_color": {
+   "type": "color3",
+   "default": "1.0 0.0 1.0",
+   "doc": "Highlight color for SyncTeX forward search highlights."
+  },
+  "synctex_highlight_timeout": {
+   "type": "float",
+   "default": "1.0",
+   "min": "-1.0",
+   "max": "100.0"
+  },
+  "tablet_pen_click_command": {
+   "type": "macro",
+   "default": "L\"[s]show_touch_draw_controls"
+  },
+  "tablet_pen_double_click_command": {
+   "type": "macro",
+   "default": "load_scratchpad"
+  },
+  "tag_font_face": {
+   "type": "string"
+  },
+  "text_highlight_color": {
+   "type": "color3",
+   "default": "1.0 1.0 0.0",
+   "doc": "Highlight color when text is selected using mouse."
+  },
+  "text_selection_minimum_distance": {
+   "type": "float",
+   "default": "5",
+   "min": "-0.0",
+   "max": "100.0"
+  },
+  "text_summary_context_size": {
+   "type": "int",
+   "default": "49",
+   "min": "1",
+   "max": "100"
+  },
+  "text_summary_should_fill": {
+   "type": "bool",
+   "default": "1"
+  },
+  "text_summary_should_refine": {
+   "type": "bool",
+   "default": "1"
+  },
+  "text_summary_url": {
+   "type": "string",
+   "default": "http://localhost:5000/"
+  },
+  "toc_jump_align_top": {
+   "type": "bool",
+   "default": "0"
+  },
+  "top_center_hold_command": {
+   "type": "macro",
+   "default": "toggle_dark_mode"
+  },
+  "top_center_tap_command": {
+   "type": "macro",
+   "default": "show_touch_main_menu"
+  },
+  "touch_mode": {
+   "type": "bool"
+  },
+  "touchpad_sensitivity": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.0",
+   "max": "10.0",
+   "doc": "Can be used to adjust the sensitivity of the touchpad. \n\n```\ntouchpad_sensitivity    0.1\n```"
+  },
+  "tts_rate": {
+   "type": "float",
+   "default": "0.0",
+   "min": "-1.0",
+   "max": "1.0"
+  },
+  "ui_background_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0",
+   "doc": "The background and text color of (unselected) UI elements."
+  },
+  "ui_font": {
+   "type": "string",
+   "doc": "The font to use for UI text.\n\n```\nui_font\t\tSegoe UI Emoji\n```"
+  },
+  "ui_selected_background_color": {
+   "type": "color3",
+   "default": "1.0 1.0 1.0",
+   "doc": "The background and text color of selected UI elements."
+  },
+  "ui_selected_text_color": {
+   "type": "color3",
+   "default": "0.0 0.0 0.0",
+   "doc": "The background and text color of selected UI elements."
+  },
+  "ui_text_color": {
+   "type": "color3",
+   "default": "1.0 1.0 1.0",
+   "doc": "The background and text color of (unselected) UI elements."
+  },
+  "uniform_page_widths": {
+   "type": "bool",
+   "default": "0"
+  },
+  "unselected_search_highlight_color": {
+   "type": "color3",
+   "default": "0.0 0.5 0.5"
+  },
+  "use_custom_color_as_dark_system_theme": {
+   "type": "bool",
+   "default": "0"
+  },
+  "use_heuristic_if_text_summary_not_available": {
+   "type": "bool",
+   "default": "0"
+  },
+  "use_legacy_keybinds": {
+   "type": "bool",
+   "default": "0",
+   "doc": "By default we use legacy keybindings which have some problems. For example to bind the `%` key, you would have to enter something like this:\n\n```\ncommand <S-%>\n```\n\nwhich is a little weird. Also legacy keybinds don't work well with some keyboard layouts. If you set `use_legacy_keybinds` to 0, then we use a new method for keybind parsing which allows you to do something like this:\n\n```\ncommand %\n```\n\nwhich also works with all keyboard layouts. Since this is a backwards incompatible change, `use_legacy_keybinds` is activated by default."
+  },
+  "use_ruler_to_highlight_synctex_line": {
+   "type": "bool",
+   "default": "1"
+  },
+  "use_system_theme": {
+   "type": "bool",
+   "default": "0"
+  },
+  "vertical_line_color": {
+   "type": "color4",
+   "default": "0.0 0.0 0.0 0.1"
+  },
+  "vertical_move_amount": {
+   "type": "float",
+   "default": "1.0",
+   "min": "0.1",
+   "max": "10.0",
+   "doc": "How many inches we move vertically/horizontally when performing move_* commands."
+  },
+  "vimtex_wsl_fix": {
+   "type": "bool",
+   "default": "0"
+  },
+  "visual_mark_color": {
+   "type": "color4",
+   "default": "0.0 0.0 0.0 0.1",
+   "doc": "This is the color of the transparent visual mark explained in usage:Visual Mark (this feature originally had an entirely different functionality which is why it is called vertical line even though there is nothing vertical about it!).\nAllowed values are RGBA colors between 0.0 and 1.0. For example, to set the color to a transparent red we add the following to our `prefs_user.config`:\n\n```\nvisual_mark_color  1.0  0.0  0.0  0.1\n```"
+  },
+  "visual_mark_next_hold_command": {
+   "type": "macro"
+  },
+  "visual_mark_next_page_fraction": {
+   "type": "float",
+   "default": "0.75",
+   "min": "-2.0",
+   "max": "2.0",
+   "doc": "When we go to the next page while in visual mark mode, this setting determines which location of screen the new line should be located at. The values are between -1 and 1. With 0 being the middle of the screen and 1 and -1 being the top and bottom of the screen respectively.\n\n```\nvisual_mark_next_page_fraction  0.5\n```"
+  },
+  "visual_mark_next_page_threshold": {
+   "type": "float",
+   "default": "0.25",
+   "min": "-2.0",
+   "max": "2.0",
+   "doc": "Determines at which point in screen we move to the next page. Acceptable range is between 0 and `visual_mark_next_page_fraction`."
+  },
+  "visual_mark_next_tap_command": {
+   "type": "macro"
+  },
+  "visual_mark_prev_hold_command": {
+   "type": "macro"
+  },
+  "visual_mark_prev_tap_command": {
+   "type": "macro"
+  },
+  "volume_down_command": {
+   "type": "macro"
+  },
+  "wheel_zoom_on_cursor": {
+   "type": "bool",
+   "default": "0",
+   "doc": "If set, when using mouse wheel to zoom we zoom in on mouse cursor instead of middle of screen."
+  },
+  "zoom_inc_factor": {
+   "type": "float",
+   "default": "1.2",
+   "min": "1.0",
+   "max": "2.0",
+   "doc": "The fraction by which we enlarge the page when zooming in/out."
+  }
+ },
+ "commands": {
+  "add_annot_to_highlight": {},
+  "add_annot_to_selected_highlight": {
+   "summary": "Add annotation to selected highlight"
+  },
+  "add_bookmark": {
+   "summary": "Add an invisible bookmark in the current location",
+   "doc": "Add a bookmark to the current location at the document with the entered text.",
+   "keys": [
+    "b"
+   ]
+  },
+  "add_freetext_bookmark": {
+   "summary": "Add a text bookmark in the selected rectangle"
+  },
+  "add_highlight": {
+   "summary": "Highlight selected text",
+   "doc": "Add the selected text as a highlight with the type of following symbol.",
+   "keys": [
+    "h"
+   ]
+  },
+  "add_highlight_with_current_type": {
+   "summary": "Highlight selected text with current selected highlight type",
+   "doc": "Add a highlight with the type specified using `set_select_highlight_type`."
+  },
+  "add_marked_bookmark": {
+   "summary": "Add a bookmark in the selected location"
+  },
+  "add_marked_data": {},
+  "change_highlight": {},
+  "chapter_search": {
+   "summary": "Search current chapter",
+   "doc": "Searches the current chapter. This is essentially the same as search but the range prefix is autofilled with the range of the current lowest level subchapter.",
+   "keys": [
+    "c<C-f>",
+    "c/"
+   ]
+  },
+  "clear_current_document_drawings": {},
+  "clear_current_page_drawings": {},
+  "clear_scratchpad": {
+   "summary": "Clear all scratchpad content"
+  },
+  "clear_status_string": {
+   "summary": "Clear custom statusbar message",
+   "doc": "Clear the message in sioyek's statusbar."
+  },
+  "close_overview": {
+   "summary": "Close overview window",
+   "doc": "Close the overview window."
+  },
+  "close_visual_mark": {
+   "summary": "Stop ruler mode",
+   "doc": "Exit the visual mark (ruler) mode."
+  },
+  "close_window": {
+   "summary": "Close window",
+   "doc": "Close the current window.",
+   "keys": [
+    "<C-w>"
+   ]
+  },
+  "command": {
+   "doc": "Open a list of all sioyek commands.",
+   "keys": [
+    ":"
+   ]
+  },
+  "command_palette": {},
+  "control_menu": {},
+  "copy": {
+   "summary": "Copy",
+   "doc": "Copy the selected text into clipboard.",
+   "keys": [
+    "<C-c>"
+   ]
+  },
+  "copy_all_text": {
+   "summary": "Copy all of the file's text"
+  },
+  "copy_current_chapter_text": {
+   "summary": "Copy current chapter's text"
+  },
+  "copy_drawings_from_scratchpad": {},
+  "copy_link": {
+   "summary": "Copy URL of PDF links using keyboard"
+  },
+  "copy_screenshot_to_clipboard": {},
+  "copy_screenshot_to_scratchpad": {
+   "summary": "Copy window screenshot to scratchpad"
+  },
+  "copy_window_size_config": {
+   "summary": "Copy current window size configuration",
+   "doc": "Copy the current window size configuration (useful when you want to set the configs in `prefs_user.config`)."
+  },
+  "create_visible_portal": {},
+  "debug": {
+   "summary": "[internal]"
+  },
+  "decrease_freetext_font_size": {
+   "summary": "Decrease freetext bookmark font size"
+  },
+  "delete_bookmark": {
+   "summary": "Delete the closest bookmark",
+   "doc": "Delete the closest bookmark to the current location.",
+   "keys": [
+    "db"
+   ]
+  },
+  "delete_freehand_drawings": {
+   "summary": "Delete freehand drawings in selected rectangle"
+  },
+  "delete_highlight": {
+   "summary": "Delete the selected highlight",
+   "doc": "Delete the last highlight clicked on.",
+   "keys": [
+    "dh"
+   ]
+  },
+  "delete_highlight_under_cursor": {
+   "summary": "Delete highlight under mouse cursor"
+  },
+  "delete_portal": {
+   "summary": "Delete the closest portal",
+   "doc": "Delete the closest portal to the current location.",
+   "keys": [
+    "dp"
+   ]
+  },
+  "delete_selected_annotation": {
+   "summary": "Delete the selected annotation"
+  },
+  "delete_visible_annotation": {
+   "summary": "Delete the selected annotation"
+  },
+  "donate": {
+   "summary": "Donate to support sioyek's development",
+   "doc": "Open donation page."
+  },
+  "download_clipboard_url": {
+   "summary": "Download clipboard URL"
+  },
+  "download_overview_paper": {
+   "summary": "Download the referenced paper overview window"
+  },
+  "download_paper_under_cursor": {
+   "summary": "Try to download the paper name under cursor"
+  },
+  "download_paper_with_name": {},
+  "download_paper_with_url": {},
+  "edit_portal": {
+   "summary": "Edit portal",
+   "doc": "Jump to the destination of the closest portal. All the edits you do to the location/zoom is applied to the portal\nwhen you go back by executing `prev_state`.",
+   "keys": [
+    "P",
+    "<S-<tab>>"
+   ]
+  },
+  "edit_selected_annotation": {
+   "summary": "Edit the selected annotation"
+  },
+  "edit_selected_bookmark": {
+   "summary": "Edit selected bookmark"
+  },
+  "edit_selected_highlight": {
+   "summary": "Edit the text comment of current selected highlight"
+  },
+  "edit_visible_annotation": {},
+  "embed_annotations": {
+   "summary": "Embed the annotations into a new PDF file",
+   "doc": "Export a new version of the current document with all sioyek annotations embedded so that they are visible in other software."
+  },
+  "embed_generated_toc": {
+   "summary": "Embed generated table of contents into a new PDF file"
+  },
+  "enter_password": {
+   "summary": "Enter password",
+   "doc": "Enter the password for password-protected documents."
+  },
+  "enter_visual_mark_mode": {
+   "summary": "Enter ruler mode using keyboard",
+   "doc": "Place a visual mark at the center of screen."
+  },
+  "escape": {
+   "summary": "Escape"
+  },
+  "execute": {
+   "summary": "Execute shell command",
+   "doc": "Execute the entered text as a shell command."
+  },
+  "execute_macro": {},
+  "export": {
+   "summary": "Export annotation data to a json file",
+   "doc": "Export/import sioyek data to/from a json file."
+  },
+  "export_command_names": {},
+  "export_config_names": {},
+  "export_default_config_file": {},
+  "export_generated_toc": {
+   "summary": "Export the generated table of contents into a text file."
+  },
+  "export_marked_data": {
+   "summary": "[internal]"
+  },
+  "export_python_api": {},
+  "external_search": {
+   "summary": "Search using external search engines",
+   "doc": "Search the selected text in the extenal search engine corresponding to the following symbol.",
+   "keys": [
+    "s"
+   ]
+  },
+  "fit_epub_to_window": {},
+  "fit_to_page_height": {
+   "summary": "Fit the page to screen height",
+   "doc": "Fit the current page to window width/height."
+  },
+  "fit_to_page_height_smart": {
+   "summary": "Fit the page to screen height, ignoring white page margins",
+   "doc": "Fit the current page (ignoring white margins) to window width/height."
+  },
+  "fit_to_page_smart": {},
+  "fit_to_page_width": {
+   "summary": "Fit the page to screen width",
+   "doc": "Fit the current page to window width/height.",
+   "keys": [
+    "=",
+    "<f9>"
+   ]
+  },
+  "fit_to_page_width_ratio": {
+   "summary": "Fit page to a percentage of window width",
+   "doc": "Similar to `fit_to_page_width`  but instead of fitting to the entire screen width, we fit to a ratio configured in\n`prefs_user.config`."
+  },
+  "fit_to_page_width_smart": {
+   "summary": "Fit the page to screen width, ignoring white page margins",
+   "doc": "Fit the current page (ignoring white margins) to window width/height.",
+   "keys": [
+    "<f10>"
+   ]
+  },
+  "focus_text": {
+   "summary": "Focus on the given text",
+   "doc": "If in visual mark (ruler) mode, focus the ruler on the line corresponding to the entered text."
+  },
+  "framebuffer_screenshot": {},
+  "get_annotations_json": {},
+  "get_config_no_dialog": {},
+  "get_config_value": {},
+  "get_overview_paper_name": {},
+  "get_paper_name": {},
+  "get_state_json": {},
+  "goto_beginning": {
+   "summary": "Go to the beginning of the document",
+   "doc": "Goto the beginning of document. If prefixed with a number, it will go to that page. for example 150gg goes to page 150.",
+   "keys": [
+    "gg",
+    "<C-<home>>"
+   ]
+  },
+  "goto_bookmark": {
+   "summary": "Open the bookmark list of current document",
+   "doc": "Open bookmark list of current document.",
+   "keys": [
+    "gb"
+   ]
+  },
+  "goto_bookmark_g": {
+   "summary": "Open the bookmark list of all documents",
+   "doc": "Open bookmark list of all documents.",
+   "keys": [
+    "gB"
+   ]
+  },
+  "goto_bottom_of_page": {
+   "summary": "Go to bottom of current page",
+   "doc": "Go to the left/right/top/bottom of the current page."
+  },
+  "goto_definition": {
+   "summary": "Go to the reference in current highlighted line",
+   "doc": "While the visual ruler is highlighting a line, executing `goto_definition` will jump to the location of reference in that line. For example,\nexecuting this command while a line containing \"Figure 2.1\" is highlighted will jump to the location of the figure in the document.",
+   "keys": [
+    "<C-]>"
+   ]
+  },
+  "goto_end": {
+   "summary": "Go to the end of the document",
+   "doc": "Go to the end of the document. If prefixed with a number, it will go to that page number.",
+   "keys": [
+    "<end>",
+    "G"
+   ]
+  },
+  "goto_highlight": {
+   "summary": "Open the highlight list of the current document",
+   "doc": "Open highlight list of current document.",
+   "keys": [
+    "gh"
+   ]
+  },
+  "goto_highlight_g": {
+   "summary": "Open the highlight list of the all documents",
+   "doc": "Open highlight list of all documents.",
+   "keys": [
+    "gH"
+   ]
+  },
+  "goto_left": {
+   "summary": "Go to far left side of the page",
+   "doc": "Go to the left/right/top/bottom of the current page."
+  },
+  "goto_left_smart": {
+   "summary": "Go to far left side of the page, ignoring white page margins",
+   "doc": "Go to the left/right side of the current page ignoring white margins.",
+   "keys": [
+    "^"
+   ]
+  },
+  "goto_mark": {
+   "summary": "Go to marked location",
+   "doc": "Go to the mark previously set using `set_mark`.",
+   "keys": [
+    "`"
+   ]
+  },
+  "goto_next_highlight": {
+   "summary": "Go to the next highlight",
+   "doc": "Go to the next/previous highlight in the current document.",
+   "keys": [
+    "gnh"
+   ]
+  },
+  "goto_next_highlight_of_type": {
+   "summary": "Go to the next highlight with the current highlight type",
+   "doc": "Go to the next/previous highlight in the current document with following symbol's type."
+  },
+  "goto_next_tab": {
+   "summary": "Go to the next tab."
+  },
+  "goto_overview": {
+   "summary": "Go to the current overview location",
+   "doc": "Go to / create a portal to the location displayed in the overview window."
+  },
+  "goto_page_with_label": {
+   "summary": "Go to page with label"
+  },
+  "goto_page_with_page_number": {
+   "summary": "Go to page with page number",
+   "doc": "Go to the page number corresponding to entered text.",
+   "keys": [
+    "<home>"
+   ]
+  },
+  "goto_portal": {
+   "summary": "Goto closest portal destination",
+   "doc": "Go to the destination of the closest portal source to the current document location.",
+   "keys": [
+    "gp",
+    "<tab>"
+   ]
+  },
+  "goto_portal_list": {
+   "summary": "Open the portal list of current document"
+  },
+  "goto_prev_highlight": {
+   "summary": "Go to the previous highlight",
+   "doc": "Go to the next/previous highlight in the current document.",
+   "keys": [
+    "gNh"
+   ]
+  },
+  "goto_prev_highlight_of_type": {
+   "summary": "Go to the previous highlight with the current highlight type",
+   "doc": "Go to the next/previous highlight in the current document with following symbol's type."
+  },
+  "goto_prev_tab": {
+   "summary": "Go to the previous tab."
+  },
+  "goto_random_page": {
+   "summary": "[internal]"
+  },
+  "goto_right": {
+   "summary": "Go to far right side of the page",
+   "doc": "Go to the left/right/top/bottom of the current page."
+  },
+  "goto_right_smart": {
+   "summary": "Go to far right side of the page, ignoring white page margins",
+   "doc": "Go to the left/right side of the current page ignoring white margins.",
+   "keys": [
+    "$"
+   ]
+  },
+  "goto_ruler_portal": {},
+  "goto_selected_text": {
+   "summary": "Go to the location of current selected text",
+   "doc": "Jump to the location of current selected text."
+  },
+  "goto_tab": {
+   "summary": "Open tab"
+  },
+  "goto_toc": {
+   "summary": "Open table of contents",
+   "doc": "Open the table of contents.",
+   "keys": [
+    "t"
+   ]
+  },
+  "goto_top_of_page": {
+   "summary": "Go to top of current page",
+   "doc": "Go to the left/right/top/bottom of the current page."
+  },
+  "goto_window": {
+   "summary": "Open a list of all sioyek windows",
+   "doc": "Open a searchable list of sioyek windows."
+  },
+  "import": {
+   "summary": "Import annotation data from a json file",
+   "doc": "Export/import sioyek data to/from a json file."
+  },
+  "import_annotations": {
+   "summary": "Import PDF annotations into sioyek"
+  },
+  "import_annotations_file_sync_deleted": {},
+  "increase_freetext_font_size": {
+   "summary": "Increase freetext bookmark font size"
+  },
+  "keyboard_overview": {
+   "summary": "Open an overview using keyboard",
+   "doc": "Perform a smartjump (or open an overview) using keyboard. Each word in the document will be shown with a label and we will smart jump to the location of the\nreference corresponding to the entered label."
+  },
+  "keyboard_select": {
+   "summary": "Select text using keyboard",
+   "doc": "Select text using keyboard. Each word in the document will be shown with a label. You should enter the labels corresponding to the\nbeginning and end of the selection (separated by a space).",
+   "keys": [
+    "v"
+   ]
+  },
+  "keyboard_smart_jump": {
+   "summary": "Smart jump using keyboard",
+   "doc": "Perform a smartjump (or open an overview) using keyboard. Each word in the document will be shown with a label and we will smart jump to the location of the\nreference corresponding to the entered label.",
+   "keys": [
+    "F"
+   ]
+  },
+  "keys": {
+   "summary": "Open the default keys config file",
+   "doc": "Open the `keys.config` / `prefs.config` file."
+  },
+  "keys_user": {
+   "summary": "Open the default keys_user config file",
+   "doc": "Open the `keys_user.config` / `prefs_user.config` file."
+  },
+  "keys_user_all": {
+   "summary": "List all user keys config files",
+   "doc": "Show a list of all `prefs_user.config` / `keys_user.config` files discovered by sioyek."
+  },
+  "load_annotations_file": {},
+  "load_scratchpad": {
+   "summary": "Load scratchpad file"
+  },
+  "macos_lookup": {
+   "summary": "Look up selected text (macOS)"
+  },
+  "maximize": {
+   "summary": "Maximize window"
+  },
+  "move_down": {
+   "summary": "Move down",
+   "doc": "Move the document."
+  },
+  "move_down_smooth": {},
+  "move_left": {
+   "summary": "Move left",
+   "doc": "Move the document.",
+   "keys": [
+    "<right>"
+   ]
+  },
+  "move_left_in_overview": {
+   "summary": "Move left in the overview window"
+  },
+  "move_left_smooth": {},
+  "move_right": {
+   "summary": "Move right",
+   "doc": "Move the document.",
+   "keys": [
+    "<left>"
+   ]
+  },
+  "move_right_in_overview": {
+   "summary": "Move right in the overview window"
+  },
+  "move_right_smooth": {},
+  "move_selected_bookmark": {
+   "summary": "Move selected bookmark"
+  },
+  "move_text_mark_backward": {
+   "summary": "Move text cursor backward"
+  },
+  "move_text_mark_backward_word": {
+   "summary": "Move text cursor backward to the previous word"
+  },
+  "move_text_mark_down": {
+   "summary": "Move text cursor down"
+  },
+  "move_text_mark_forward": {
+   "summary": "Move text cursor forward"
+  },
+  "move_text_mark_forward_word": {
+   "summary": "Move text cursor forward to the next word"
+  },
+  "move_text_mark_up": {
+   "summary": "Move text cursor up"
+  },
+  "move_up": {
+   "summary": "Move up",
+   "doc": "Move the document."
+  },
+  "move_up_smooth": {},
+  "move_visual_mark_down": {
+   "summary": "Move current highlighted line down",
+   "doc": "Move the visual mark up and down which highlights the previous/next line.",
+   "keys": [
+    "j",
+    "<down>"
+   ]
+  },
+  "move_visual_mark_next": {
+   "summary": "Move the current highlighted line to the next unread text"
+  },
+  "move_visual_mark_prev": {
+   "summary": "Move the current highlighted line to the previous"
+  },
+  "move_visual_mark_up": {
+   "summary": "Move current highlighted line up",
+   "doc": "Move the visual mark up and down which highlights the previous/next line.",
+   "keys": [
+    "k",
+    "<up>"
+   ]
+  },
+  "new_window": {
+   "summary": "Open a new window",
+   "doc": "Open a new sioyek window.",
+   "keys": [
+    "<C-t>"
+   ]
+  },
+  "next_chapter": {
+   "summary": "Go to next chapter",
+   "doc": "Go to the next/previous chapter in the current document.",
+   "keys": [
+    "gc"
+   ]
+  },
+  "next_item": {
+   "summary": "Go to next search result",
+   "doc": "While a search is in progress, this command will jump to the next search result.",
+   "keys": [
+    "n"
+   ]
+  },
+  "next_overview": {
+   "summary": "Go to the next candidate in overview window"
+  },
+  "next_page": {
+   "summary": "Go to next page",
+   "doc": "Navigate to the next/previous page.",
+   "keys": [
+    "<C-<pagedown>>"
+   ]
+  },
+  "next_state": {
+   "summary": "Go forward in history",
+   "doc": "Go forward/backward in history.",
+   "keys": [
+    "<S-<backspace>>",
+    "<C-<right>>"
+   ]
+  },
+  "noop": {
+   "summary": "Do nothing"
+  },
+  "open_all_docs": {},
+  "open_document": {
+   "summary": "Open a document using the native file explorer",
+   "doc": "Open the file browser to open a document.",
+   "keys": [
+    "o"
+   ]
+  },
+  "open_document_embedded": {
+   "summary": "Open an embedded file explorer",
+   "doc": "Open an embedded file browser in sioyek.",
+   "keys": [
+    "<C-o>"
+   ]
+  },
+  "open_document_embedded_from_current_path": {
+   "summary": "Open an embedded file explorer, starting in the directory of current document",
+   "doc": "Open an embedded file browser in sioyek. Initially, we are in the directory of current document.",
+   "keys": [
+    "<C-O>"
+   ]
+  },
+  "open_document_in_directory": {
+   "summary": "Open a document using the native file explorer, rooted in the given directory."
+  },
+  "open_last_document": {
+   "summary": "Switch to previous opened document",
+   "doc": "Open the previous document."
+  },
+  "open_link": {
+   "summary": "Go to PDF links using keyboard",
+   "doc": "Open the PDF links using keyboard. Each link will be shown with a label and the link corresponding to the entered label text will be opened.",
+   "keys": [
+    "f"
+   ]
+  },
+  "open_prev_doc": {
+   "summary": "Open the list of previously opened documents",
+   "doc": "Open a list of all opened document using sioyek.",
+   "keys": [
+    "O"
+   ]
+  },
+  "open_selected_url": {
+   "doc": "Open the selected URL in a browser."
+  },
+  "overview_definition": {
+   "summary": "Open an overview to the reference in current highlighted line",
+   "doc": "Similar to `goto_definition`, but instead of jumping to the location of the reference, it will show a small overview of the reference in the\noverview window.",
+   "keys": [
+    "l"
+   ]
+  },
+  "overview_link": {
+   "summary": "Overview to PDF links using keyboard"
+  },
+  "overview_next_item": {
+   "summary": "Open an overview to the next search result",
+   "doc": "Open overviews to previous/next search items."
+  },
+  "overview_prev_item": {
+   "summary": "Open an overview to the previous search result",
+   "doc": "Open overviews to previous/next search items."
+  },
+  "overview_to_portal": {
+   "summary": "Open an overview to the closest portal",
+   "doc": "Open the overview window to the closest portal to current document location."
+  },
+  "overview_to_ruler_portal": {},
+  "overview_under_cursor": {
+   "summary": "Open an overview to the reference under cursor",
+   "doc": "Perform a smart jump (or open an overview) to the reference under the mouse cursor."
+  },
+  "portal": {
+   "summary": "Start creating a portal",
+   "doc": "Set the current location as the portal source. If a portal source is already set, then use the current\nlocation as the portal destination and create the portal.",
+   "keys": [
+    "p"
+   ]
+  },
+  "portal_to_definition": {
+   "summary": "Create a portal to the definition in current highlighted line",
+   "doc": "Similar to `goto_definition`, but instead of jumping to the location of the reference, it will create a portal from current location to the\nlocation of the definition.",
+   "keys": [
+    "]"
+   ]
+  },
+  "portal_to_link": {
+   "summary": "Create a portal to PDF links using keyboard"
+  },
+  "portal_to_overview": {
+   "summary": "Create a portal to the current overview location",
+   "doc": "Go to / create a portal to the location displayed in the overview window."
+  },
+  "prefs": {
+   "summary": "Open the default prefs config file",
+   "doc": "Open the `keys.config` / `prefs.config` file."
+  },
+  "prefs_user": {
+   "summary": "Open the default prefs_user config file",
+   "doc": "Open the `keys_user.config` / `prefs_user.config` file."
+  },
+  "prefs_user_all": {
+   "summary": "List all user keys config files",
+   "doc": "Show a list of all `prefs_user.config` / `keys_user.config` files discovered by sioyek."
+  },
+  "prev_chapter": {
+   "summary": "Go to previous chapter",
+   "doc": "Go to the next/previous chapter in the current document.",
+   "keys": [
+    "gC"
+   ]
+  },
+  "prev_state": {
+   "summary": "Go backward in history",
+   "doc": "Go forward/backward in history.",
+   "keys": [
+    "<backspace>",
+    "<C-<left>>"
+   ]
+  },
+  "previous_item": {
+   "summary": "Go to previous search result",
+   "doc": "While a search is in progress, this command will jump to the previous search result.",
+   "keys": [
+    "N"
+   ]
+  },
+  "previous_overview": {
+   "summary": "Go to the previous candidate in overview window"
+  },
+  "previous_page": {
+   "summary": "Go to previous page",
+   "doc": "Navigate to the next/previous page.",
+   "keys": [
+    "<C-<pageup>>"
+   ]
+  },
+  "print_non_default_configs": {},
+  "print_undocumented_commands": {},
+  "print_undocumented_configs": {},
+  "q": {
+   "summary": "Alias for `close_window`",
+   "doc": "Quit sioyek (closes all windows)."
+  },
+  "quit": {
+   "summary": "Quit",
+   "doc": "Quit sioyek (closes all windows).",
+   "keys": [
+    "q"
+   ]
+  },
+  "regex_search": {
+   "summary": "Search using regular expression",
+   "doc": "Search for a regular expression in the document."
+  },
+  "reload": {
+   "summary": "Reload document",
+   "doc": "Reload the current document."
+  },
+  "reload_config": {
+   "summary": "Reload configs"
+  },
+  "reload_no_flicker": {
+   "summary": "Reload document with no screen flickering"
+  },
+  "remove_marked_data": {
+   "summary": "[internal]"
+  },
+  "rename": {
+   "summary": "Rename the current file"
+  },
+  "repeat_last_command": {
+   "summary": "Repeat the last command executed."
+  },
+  "rotate_clockwise": {
+   "summary": "Rotate clockwise",
+   "doc": "Rotate the document.",
+   "keys": [
+    "r"
+   ]
+  },
+  "rotate_counterclockwise": {
+   "summary": "Rotate counter clockwise",
+   "doc": "Rotate the document.",
+   "keys": [
+    "R"
+   ]
+  },
+  "save_scratchpad": {
+   "summary": "Save scratchpad file"
+  },
+  "scan_new_files": {},
+  "screen_down": {
+   "summary": "Move screen down",
+   "doc": "Move the screen up/down.",
+   "keys": [
+    "<space>",
+    "<pagedown>"
+   ]
+  },
+  "screen_down_smooth": {
+   "summary": "Move screen down smoothly"
+  },
+  "screen_up": {
+   "summary": "Move screen up",
+   "doc": "Move the screen up/down.",
+   "keys": [
+    "<S-<space>>",
+    "<pageup>"
+   ]
+  },
+  "screen_up_smooth": {
+   "summary": "Move screen up smoothly"
+  },
+  "screenshot": {},
+  "search": {
+   "summary": "Search",
+   "doc": "Search for a text in document.",
+   "keys": [
+    "<C-f>",
+    "/"
+   ]
+  },
+  "select_current_search_match": {},
+  "select_freehand_drawings": {
+   "summary": "Select freehand drawings"
+  },
+  "select_next_char": {
+   "summary": "Select the next character after the current selection."
+  },
+  "select_rect": {
+   "summary": "Select a rectangle.",
+   "doc": "Select a rectangle (can be used in extensions using `%{selected_rectangle}` variable)."
+  },
+  "select_ruler_text": {
+   "summary": "Select the text of current highlighted ruler line"
+  },
+  "set_fixed_velocity": {
+   "summary": "Set fixed velocity for smooth scrolling"
+  },
+  "set_freehand_alpha": {
+   "summary": "Set the freehand drawing alpha"
+  },
+  "set_freehand_thickness": {
+   "summary": "Set thickness of freehand drawings"
+  },
+  "set_freehand_type": {
+   "summary": "Set the freehand drawing color type"
+  },
+  "set_mark": {
+   "summary": "Set mark in current location",
+   "doc": "Mark the location with the symbol entered following the `set_mark` command.",
+   "keys": [
+    "m"
+   ]
+  },
+  "set_page_offset": {
+   "summary": "Toggle visual scroll mode"
+  },
+  "set_select_highlight_type": {
+   "summary": "Set the selected highlight type",
+   "doc": "Set the highlight type used in select highlight mode."
+  },
+  "set_state_json": {},
+  "set_status_string": {
+   "summary": "Set custom message to be shown in statusbar",
+   "doc": "Set a message to be displayed in sioyek's statusbar."
+  },
+  "set_view_state": {},
+  "set_window_rect": {
+   "summary": "Move and resize the window to the given coordinates (in pixels)."
+  },
+  "show_context_menu": {},
+  "show_custom_context_menu": {},
+  "show_custom_options": {},
+  "show_marks": {
+   "summary": "Show the list of the current marks in all documents."
+  },
+  "show_portal_window": {
+   "summary": "Show the portal window (always show in two window configuration, regardless of the current configuration)"
+  },
+  "show_text_prompt": {},
+  "show_touch_draw_controls": {},
+  "show_touch_main_menu": {},
+  "show_touch_settings_menu": {},
+  "smart_jump_under_cursor": {
+   "summary": "Perform a smart jump to the reference under cursor",
+   "doc": "Perform a smart jump (or open an overview) to the reference under the mouse cursor."
+  },
+  "start_reading": {
+   "summary": "Read using text to speech"
+  },
+  "stop_reading": {
+   "summary": "Stop reading"
+  },
+  "synctex_forward_search": {},
+  "synctex_under_cursor": {
+   "summary": "Perform a synctex search to the tex file location corresponding to cursor location",
+   "doc": "Perform a synctex search for the location under mouse cursor."
+  },
+  "synctex_under_ruler": {},
+  "test_command": {},
+  "toggle_custom_color": {
+   "summary": "Toggle custom color mode",
+   "doc": "Toggle custom color mode. In this mode, we change the text/background color of the document to the colors specified in `prefs_user.config`."
+  },
+  "toggle_dark_mode": {
+   "summary": "Toggle dark mode",
+   "doc": "Switch between light/dark colorschemes.",
+   "keys": [
+    "<f8>"
+   ]
+  },
+  "toggle_drawing_mask": {
+   "summary": "Toggle drawing type visibility"
+  },
+  "toggle_fastread": {
+   "summary": "Go to top of current page",
+   "doc": "Highlight the first few characters of each word. Supposedly it may increase reading speed (unconfirmed)."
+  },
+  "toggle_freehand_drawing_mode": {
+   "summary": "Toggle freehand drawing mode"
+  },
+  "toggle_fullscreen": {
+   "summary": "Toggle fullscreen mode",
+   "doc": "Toggle fullscreen mode.",
+   "keys": [
+    "<f11>"
+   ]
+  },
+  "toggle_highlight": {
+   "summary": "Toggle whether PDF links are highlighted",
+   "doc": "Toggle whether we highlight PDF links.",
+   "keys": [
+    "<f1>"
+   ]
+  },
+  "toggle_horizontal_scroll_lock": {
+   "summary": "Toggle horizontal lock",
+   "doc": "Toggles the horizontal scroll lock which prevents scrolling in horizontal direction (useful for touchpad users)."
+  },
+  "toggle_menu_collapse": {
+   "summary": "Toggle collapse of tree menus."
+  },
+  "toggle_mouse_drag_mode": {
+   "summary": "Toggle mouse drag mode",
+   "doc": "Toggle mouse drag mode. In mouse drag mode, clicking and dragging using mouse moves the document (instead of selecting text).",
+   "keys": [
+    "<f6>"
+   ]
+  },
+  "toggle_one_window": {
+   "summary": "Open/close helper window",
+   "doc": "Open/close the helper window."
+  },
+  "toggle_pdf_annotations": {
+   "summary": "Toggle whether PDF annotations should be rendered"
+  },
+  "toggle_pen_drawing_mode": {
+   "summary": "Toggle pen drawing mode"
+  },
+  "toggle_presentation_mode": {
+   "summary": "Toggle presentation mode",
+   "doc": "Toggle presentation mode. In presentation mode we only show one page at a time and the current page\nfills the entire window.",
+   "keys": [
+    "<f5>"
+   ]
+  },
+  "toggle_reading": {
+   "summary": "Start/Pause reading the selected line"
+  },
+  "toggle_rect_hints": {},
+  "toggle_scratchpad_mode": {
+   "summary": "Toggle scratchpad"
+  },
+  "toggle_scrollbar": {
+   "summary": "Toggle scrollbar",
+   "doc": "Toggle the scrollbar."
+  },
+  "toggle_select_highlight": {
+   "summary": "Toggle select highlight mode",
+   "doc": "Toggle select highlight mode. In this mode, just selecting the text automatically highlights it."
+  },
+  "toggle_show_last_command": {
+   "summary": "Toggle whether the last command is shown in statusbar"
+  },
+  "toggle_smooth_scroll_mode": {
+   "summary": "Toggle smooth scroll mode",
+   "doc": "Toggle smooth scroll mode. In this mode, scrolling is done smoothly."
+  },
+  "toggle_statusbar": {
+   "summary": "Toggle statusbar",
+   "doc": "Toggle the statusbar at the bottom of the screen."
+  },
+  "toggle_synctex": {
+   "summary": "Toggle synctex mode",
+   "doc": "Toggle synctex mode. In synctex mode, right clicking on a PDF file opens the corresponding location in the latex file\nusing the configured text editor.",
+   "keys": [
+    "<f4>"
+   ]
+  },
+  "toggle_text_mark": {
+   "summary": "Move text cursor to other end of selection"
+  },
+  "toggle_titlebar": {
+   "summary": "Toggle window titlebar",
+   "doc": "Toggle the window titlebar."
+  },
+  "toggle_two_page_mode": {
+   "summary": "Toggle two page mode"
+  },
+  "toggle_typing_mode": {
+   "summary": "Toggle typing minigame"
+  },
+  "toggle_visual_scroll": {
+   "summary": "Toggle visual scroll mode",
+   "doc": "Toggle visual scroll mode. In visual scroll mode, mouse wheel moves the ruler (the visual mark) instead of scrolling the document.",
+   "keys": [
+    "<f7>"
+   ]
+  },
+  "toggle_window_configuration": {
+   "summary": "Toggle between one window and two window configuration",
+   "doc": "Toggle between one window/two window configuration settings.",
+   "keys": [
+    "<f12>"
+   ]
+  },
+  "turn_off_all_drawings": {
+   "summary": "Make all freehand drawings invisible"
+  },
+  "turn_on_all_drawings": {
+   "summary": "Make all freehand drawings visible"
+  },
+  "turn_on_presentation_mode": {
+   "summary": "Turn on presentation mode"
+  },
+  "turn_on_synctex": {
+   "summary": "Turn synxtex mode on"
+  },
+  "undo_drawing": {
+   "summary": "Undo freehand drawing"
+  },
+  "undo_marked_data": {
+   "summary": "[internal]"
+  },
+  "unselect_last_char": {
+   "summary": "Unselect the last character in the current selection."
+  },
+  "visual_mark_under_cursor": {
+   "summary": "Highlight the line under cursor",
+   "doc": "Place a visual mark (ruler) under the mouse cursor."
+  },
+  "wait": {},
+  "wait_for_indexing_to_finish": {},
+  "wait_for_renders_to_finish": {},
+  "wait_for_search_to_finish": {},
+  "write_annotations_file": {},
+  "zoom_in": {
+   "summary": "Zoom in",
+   "doc": "Change the zoom level.",
+   "keys": [
+    "+"
+   ]
+  },
+  "zoom_in_cursor": {
+   "summary": "Zoom in centered on mouse cursor",
+   "doc": "Zoom in/out on the mouse cursor."
+  },
+  "zoom_in_overview": {
+   "summary": "Zoom in the overview window"
+  },
+  "zoom_out": {
+   "summary": "Zoom out",
+   "doc": "Change the zoom level.",
+   "keys": [
+    "-"
+   ]
+  },
+  "zoom_out_cursor": {
+   "summary": "Zoom out centered on mouse cursor",
+   "doc": "Zoom in/out on the mouse cursor."
+  },
+  "zoom_out_overview": {
+   "summary": "Zoom out the overview window"
+  }
+ }
+}

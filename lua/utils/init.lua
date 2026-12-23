@@ -12,6 +12,17 @@ function M.readtext(path)
     return content
 end
 
+---Decode a JSON file. Raises an error if the file can't be read.
+---@param path string
+---@return any
+function M.read_json(path)
+    -- Not `decode(assert(...))`: under plenary, luassert's assert returns extra
+    -- values, which decode rejects as arguments.
+    local text, err = M.readtext(path)
+    if not text then error(err) end
+    return vim.json.decode(text)
+end
+
 ---Scan `s` left to right for non-overlapping matches of `pattern` and return
 ---the one covering `pos`, or nil if none does. A match starting inside an
 ---earlier match is never reached — as in `string.gmatch`.

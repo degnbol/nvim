@@ -201,6 +201,7 @@ return {
                         python = with_prose { "pymol_settings", "pymol_select", "lsp", "omni", "path", "snippets", "buffer" },
                         julia = with_prose { "plotly", "lsp", "omni", "path", "snippets", "buffer" },
                         kitty = with_prose { "kitty", "snippets", "buffer" },
+                        sioyek = with_prose { "sioyek", "snippets", "buffer" },
                         -- lacks LSP, hence the custom asciidoc provider
                         asciidoc = with_prose { "asciidoc", "lsp", "omni", "snippets", "buffer" },
                         tex = with_prose { "lsp", "omni", "path", "snippets", "buffer" },
@@ -284,6 +285,10 @@ return {
                         kitty = {
                             name = "kitty",
                             module = "kitty-conf",
+                        },
+                        sioyek = {
+                            name = "sioyek",
+                            module = "completion.sioyek.blink_sioyek",
                         },
                         asciidoc = {
                             name = "asciidoc",

@@ -3,23 +3,12 @@ local ts = require "utils/treesitter"
 
 local Kind = vim.lsp.protocol.CompletionItemKind
 
---- Decode a JSON file, raising if it can't be read.
---- @param path string
---- @return any
-local function read_json(path)
-    -- Not `decode(assert(...))`: under plenary, luassert's assert returns extra
-    -- values, which decode rejects as arguments.
-    local text, err = util.readtext(path)
-    if not text then error(err) end
-    return vim.json.decode(text)
-end
-
 --- Load mlr verb/flag data from generated JSON.
 local dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h")
-local data = read_json(dir .. "/mlr_verbs.json")
+local data = util.read_json(dir .. "/mlr_verbs.json")
 
 --- Load DSL function/keyword data from generated JSON.
-local dsl_data = read_json(dir .. "/miller_functions.json")
+local dsl_data = util.read_json(dir .. "/miller_functions.json")
 
 -- Convert positional_field_verbs array to set for O(1) lookup
 local positional_field_verbs = {}
