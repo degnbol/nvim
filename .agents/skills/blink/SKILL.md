@@ -89,7 +89,7 @@ Items of different sources that insert the same text show as one item
 ## Config completion providers
 
 Custom blink.cmp providers and provider hooks built for this config. The data
-files (Miller, PyMOL) are generated, not hand-maintained — regenerate after the
+files (Miller, PyMOL, sioyek) are generated, not hand-maintained — regenerate after the
 upstream tool upgrades.
 
 - `nvim_lua` (`lua/completion/nvim_lua.lua`): keys of the live table in `_G`
@@ -106,6 +106,17 @@ Inside `put`/`filter` DSL strings:
 Data generated from `mlr -F` and `mlr -K` by
 `lua/completion/mlr/miller_functions.json.sh` → `miller_functions.json`.
 Regenerate after Miller upgrades.
+
+### sioyek (`blink_sioyek`)
+
+Option names in prefs files. Command names in keys files and in the values
+of command options, `new_macro` and `keymap`. Command names include the
+per-option commands (`setconfig_<option>` etc.) and the user commands (names
+that start with `_`) of the prefs file: the buffer itself, or
+`prefs_user.config` next to a keys file.
+
+Data generated from the sioyek source and docs by
+`lua/completion/sioyek/sioyek.json.py` → `sioyek.json`.
 
 ### PyMOL
 
